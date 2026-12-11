@@ -10,7 +10,7 @@ Project page: <https://bodai.unibs.it/radar/>
 
 ## Applications
 
-- Energy Performance Certificates (EPCs): [technical guide to the checks](https://alessio-pirola.github.io/RADAR/epc/) · [Markdown version](epc/) · [application page](https://bodai.unibs.it/radar/epc/)
+- Energy Performance Certificates (EPCs): [technical guide to the checks](https://alessio-pirola.github.io/RADAR/epc/) · [Markdown version](epc/) · [R code](epc/code/) · [application page](https://bodai.unibs.it/radar/epc/)
 
 ## How to cite
 
