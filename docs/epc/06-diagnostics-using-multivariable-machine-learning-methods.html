@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6. Diagnostics Using Multivariable Machine Learning Methods – RADAR – EPC technical guide</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./07-references.html" rel="next">
+<link href="./05-regression-based-diagnostic.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-db527c980c5dca2ffb8fed14ab8bd689.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+    <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-diagnostics-using-multivariable-machine-learning-methods.html">6. Diagnostics Using Multivariable Machine Learning Methods</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">RADAR – EPC technical guide</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/alessio-pirola/RADAR" title="" class="quarto-navigation-tool px-1" aria-label="GitHub repository"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-epc-data-cleaning-and-processing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. EPC Data Cleaning and Processing</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-univariate-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Univariate diagnostics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-bivariate-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Bivariate diagnostics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-regression-based-diagnostic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Regression-based diagnostic</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-diagnostics-using-multivariable-machine-learning-methods.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">6. Diagnostics Using Multivariable Machine Learning Methods</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-documentary-sources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Documentary sources</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#isolation-forests-w3_s4" id="toc-isolation-forests-w3_s4" class="nav-link active" data-scroll-target="#isolation-forests-w3_s4">6.1 Isolation Forests (<code>W3_S4</code>)</a></li>
+  <li><a href="#autoencoder-w4_s4" id="toc-autoencoder-w4_s4" class="nav-link" data-scroll-target="#autoencoder-w4_s4">6.2 Autoencoder (<code>W4_S4</code>)</a></li>
+  <li><a href="#distribution-of-the-overall-data-quality-score-wtot" id="toc-distribution-of-the-overall-data-quality-score-wtot" class="nav-link" data-scroll-target="#distribution-of-the-overall-data-quality-score-wtot">6.3 Distribution of the Overall Data Quality Score (<code>Wtot</code>)</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">6. Diagnostics Using Multivariable Machine Learning Methods</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The fourth stage of the EPC quality assessment is based on two unsupervised machine learning methods, the Extended Isolation Forest (<code>W3_S4</code>) and the autoencoder (<code>W4_S4</code>): <code>Wtot_S4 = W3_S4 + W4_S4</code>.</p>
+<section id="isolation-forests-w3_s4" class="level2">
+<h2 class="anchored" data-anchor-id="isolation-forests-w3_s4">6.1 Isolation Forests (<code>W3_S4</code>)</h2>
+<p>Anomaly detection aims to identify observations that deviate markedly from the general structure of the data, and that may therefore reflect measurement errors, rare events, or atypical behavior. In the context of EPCs, detecting such atypical records is essential to ensure data quality and to avoid biased analyses.</p>
+<p>The Isolation Forest algorithm is an unsupervised ensemble algorithm specifically designed for anomaly detection. Its rationale differs from distance- or density-based methods. Isolation Forests operate by recursively partitioning the data space using random splits: observations that are easier to isolate (i.e., requiring fewer splits) are more likely to be anomalies. The method constructs an ensemble of randomized binary trees, and the average path length required to isolate each observation provides a quantitative measure of its degree of abnormality. Data points with shorter average path lengths are assigned higher anomaly scores. This approach is computationally efficient and well-suited for high-dimensional datasets.</p>
+<p>In the present analysis, we employed the Extended Isolation Forest (EIF) algorithm, which generalizes the original Isolation Forest by using random hyperplanes rather than axis-aligned splits. This modification reduces the bias induced by feature axis orientation and improves the algorithm’s ability to detect anomalies in datasets with correlated or non-axis-aligned structures.</p>
+<p>In our analysis, anomaly detection was conducted using the Extended Isolation Forest (EIF) algorithm on a feature space consisting of both continuous and categorical variables. Continuous variables included geometric characteristics, thermal performance indices, and energy carrier consumption measures, while categorical variables (such as climatic zone, certificate type, construction period, and certificate usage) were supplied to the model in their original form and automatically transformed into numerical encodings by the H2O framework for R during the conversion of the dataset using <code>as.h2o()</code>. By applying EIF to this mixed-variable representation, we identified records exhibiting atypical multivariate profiles, which were subsequently flagged for targeted review prior to downstream statistical analyses.</p>
+<p>The Extended Isolation Forest model was fitted using the H2O implementation with the following settings:</p>
+<ul>
+<li><p>the number of trees was set to 200 (<code>ntrees</code> = 200),</p></li>
+<li><p>each tree was trained on a subsample of 65,536 observations (<code>sample_size</code> = 65536),</p></li>
+<li><p>the extension level was set to the maximum allowable value (<code>extension_level = p − 1</code>, where <code>p</code> is the number of input variables), enabling the use of fully general random hyperplanes rather than axis-aligned splits.</p></li>
+</ul>
+<p>These parameter choices balance computational efficiency and stability of the anomaly score distribution while maximizing the algorithm’s ability to detect atypical multivariate patterns in mixed-type feature space.</p>
+<p>Certificates with at least one missing value in the numeric input variables are not used to train the forest and do not receive an anomaly score: their <code>W3_S4</code> is missing and counts as 0 in the overall score. There are 19,134 such certificates, the same ones that the autoencoder excludes (Section 6.2); in 19,133 of them heating or domestic hot water is simulated and the software leaves some consumption items empty (see <code>W20_S2</code>). Complete cases are required because, in the H2O implementation, a record with a missing value fails the test that sends a record to the left branch of a node and therefore always goes to the right branch (method <code>computePathLength</code> of the class <code>CompressedIsolationTree</code>): all the certificates with missing values would receive the same anomaly score. Excluding them, rather than replacing the missing values with 0, keeps the Extended Isolation Forest consistent with the autoencoder. The value 999.99 recorded by <code>W21_S2</code> enters the model as 0 (Section 4).</p>
+<p><strong>Figure 5.</strong> Frequency distribution of the anomaly score computed using the Extended Isolation Forest algorithm for the 1,095,050 EPCs without missing values in the numeric input variables. The y-axis is shown on a logarithmic scale to enhance the visibility of the right tail. The vertical dashed lines indicate the threshold values used to define the penalty levels.</p>
+<p><img src="figures/figure-5.png" class="img-fluid" alt="Figure 5" width="680"></p>
+<p>The distribution of the anomaly score generated by the Extended Isolation Forest is shown in Figure 5. The score was discretized into four intervals: &lt; 0.35, [0.35, 0.40), [0.40, 0.45), and ≥ 0.45, which were assigned penalty levels 0, 1, 2, and 3, respectively. Higher penalty levels correspond to increasingly atypical observations and therefore lower data reliability. The absolute and relative frequencies of these categories were 1,087,331 (99.3%), 5,522 (0.5%), 1,078 (0.1%), and 1,119 (0.1%) of the 1,095,050 scored certificates.</p>
+</section>
+<section id="autoencoder-w4_s4" class="level2">
+<h2 class="anchored" data-anchor-id="autoencoder-w4_s4">6.2 Autoencoder (<code>W4_S4</code>)</h2>
+<p>Autoencoders are neural network models designed to learn a compressed representation of multivariate data and to reconstruct the original input from this lower-dimensional encoding (Figure 6). When trained on a dataset that predominantly reflects regular or expected patterns, the autoencoder learns to reproduce such patterns efficiently, yielding low reconstruction error. Observations that diverge substantially from the learned structure (due to anomalous combinations of feature values or atypical relationships) result in higher reconstruction error, thereby distinguishing them from the majority of the data.</p>
+<p>The use of autoencoders for outlier detection is particularly advantageous in high-dimensional settings, where traditional distance-based or threshold-based methods may suffer from reduced discriminative capacity. Autoencoders do not require pre-specified distributional assumptions and can capture complex, non-linear dependencies among variables. This makes them well-suited for identifying subtle deviations that would not be apparent using simpler diagnostic criteria.</p>
+<p>In the context of the present analysis, the autoencoder was trained exclusively on the available data under the assumption that the majority of observations represent structurally consistent cases. The derived reconstruction error (or corresponding anomaly score) provides a continuous measure of deviation, which is subsequently stratified into ordinal anomaly categories to facilitate operational interpretation in subsequent analyses. This methodology enables systematic identification of observations that warrant further review or validation due to their atypical multivariate profiles.</p>
+<p><strong>Figure 6.</strong> Block diagram of an autoencoder. The encoder <span class="math inline">\(g_{\phi}\)</span> maps the input data X into a latent representation Z, which is then used by the decoder <span class="math inline">\(f_{\theta}\)</span> to reconstruct the original input as <span class="math inline">\(\widehat{X}\)</span>. The model is trained by minimizing the reconstruction error <span class="math inline">\({Err}_{recons}(\theta,\phi)\)</span> between X and <span class="math inline">\(\widehat{X}\)</span>.</p>
+<p><img src="figures/figure-6.png" class="img-fluid" alt="Figure 6" width="680"></p>
+<p>The autoencoder was trained on standardized input features (internal preprocessing enabled), ensuring that all variables contributed on a comparable scale. The network architecture consisted of a symmetric feed-forward structure with two encoding layers (64 and 32 units) and their mirrored decoding counterparts (32 and 64), using <span class="math inline">\(\text{ReLU}(x) = \max(0,x)\)</span> activation functions to capture non-linear relationships in the data. Regularization was provided through dropout (0.20) and batch normalization, which together help prevent overfitting and stabilize training dynamics. Model optimization was performed using the Adaptive Moment Estimation (Adam) algorithm (learning rate = 0.001) for 30 epochs with a batch size of 32. The resulting reconstruction error provided a continuous anomaly score, which was subsequently stratified into ordered anomaly categories for interpretability and further analytical use. Training requires complete cases: the 19,134 certificates with at least one missing value in the input variables are not scored, and their <code>W4_S4</code> counts as 0 in the overall score. The value 999.99 recorded by <code>W21_S2</code> enters the model as 0 (Section 4).</p>
+<p><strong>Figure 7.</strong> Frequency distribution of the reconstruction error computed using the Autoencoder algorithm for the 1,095,050 EPCs without missing values in the input variables. The y-axis is shown on a logarithmic scale to enhance the visibility of the right tail. The dashed lines indicate the thresholds applied for score assignment.</p>
+<p><img src="figures/figure-7.png" class="img-fluid" alt="Figure 7" width="680"></p>
+<p>The distribution of the anomaly score produced by the autoencoder is reported in Figure 7. To support interpretation, the continuous score was partitioned into four ranges: &lt; 10, [10, 13), [13, 16), and ≥ 16, which were mapped to penalty levels 0, 1, 2, and 3. Increasing penalty levels indicate increasingly atypical multivariate profiles and, consequently, reduced reliability of the corresponding observations. The absolute (and relative) frequencies associated with these levels were: 1,063,092 (97.1%), 13,404 (1.2%), 4,368 (0.40%), and 14,186 (1.30%), respectively.</p>
+</section>
+<section id="distribution-of-the-overall-data-quality-score-wtot" class="level2">
+<h2 class="anchored" data-anchor-id="distribution-of-the-overall-data-quality-score-wtot">6.3 Distribution of the Overall Data Quality Score (<code>Wtot</code>)</h2>
+<p>The overall data quality score (<code>Wtot = Wtot_S1 + Wtot_S2 + Wtot_S3 + Wtot_S4</code>), which summarizes the quality level of the energy performance certificates within the data quality management system, was examined through its frequency distribution (Figure 8). In Figure 9 the y-axis is displayed on a logarithmic scale to enhance the visibility of less frequent values and to illustrate the full range of the distribution.</p>
+<p>The stage scores are defined as follows: <code>Wtot_S1</code> is the sum of all the checks of the first stage, <code>W1_S1</code>–<code>W10_S1</code>, including those identified by a letter (<code>W4a_S1</code>–<code>W4l_S1</code>, <code>W5a_S1</code>–<code>W5c_S1</code>, <code>W8a_S1</code>–<code>W8g_S1</code>); <code>Wtot_S2</code> is the sum of <code>W1_S2</code>–<code>W12_S2</code> and, when they are included, of the five checks on software-generated values (<code>W20_S2</code>–<code>W24_S2</code>), while the recurrences <code>W30_S2</code> and <code>W31_S2</code> are not included; <code>Wtot_S3</code> is the sum of <code>W1_S3</code>–<code>W5_S3</code>, <code>W1_S4</code> and <code>W2_S4</code>; <code>Wtot_S4</code> is the sum of <code>W3_S4</code> and <code>W4_S4</code>, where a missing value counts as 0. Each check has weight 1, for a total of 52 checks. Figures 8 and 9 include the five checks on software-generated values. With these checks, 49.7% of the certificates have Wtot = 0 and 87.4% have Wtot ≤ 2 (mean 1.00, maximum 31); without them, the shares are 53.3% and 88.4% (mean 0.93, maximum 31).</p>
+<p><strong>Figure 8.</strong> Histogram of the overall score (<code>Wtot = Wtot_S1 + Wtot_S2 + Wtot_S3 + Wtot_S4</code>), showing its frequency distribution in the study sample. The score includes the five checks on software-generated values.</p>
+<p><img src="figures/figure-8.png" class="img-fluid" alt="Figure 8" width="680"></p>
+<p><strong>Figure 9.</strong> Histogram of the overall score (<code>Wtot = Wtot_S1 + Wtot_S2 + Wtot_S3 + Wtot_S4</code>), showing its frequency distribution in the study sample. The y-axis is plotted on a logarithmic scale to improve the visibility of less frequent values and better illustrate the full range of the distribution. The score includes the five checks on software-generated values.</p>
+<p><img src="figures/figure-9.png" class="img-fluid" alt="Figure 9" width="680"></p>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/alessio-pirola\.github\.io\/RADAR\/epc\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./05-regression-based-diagnostic.html" class="pagination-link" aria-label="5. Regression-based diagnostic">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">5. Regression-based diagnostic</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./07-references.html" class="pagination-link" aria-label="References">
+        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>RADAR · BODaI-Lab, University of Brescia</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

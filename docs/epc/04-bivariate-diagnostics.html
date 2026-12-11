@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4. Bivariate diagnostics – RADAR – EPC technical guide</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./05-regression-based-diagnostic.html" rel="next">
+<link href="./03-univariate-diagnostics.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-db527c980c5dca2ffb8fed14ab8bd689.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+    <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-bivariate-diagnostics.html">4. Bivariate diagnostics</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">RADAR – EPC technical guide</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/alessio-pirola/RADAR" title="" class="quarto-navigation-tool px-1" aria-label="GitHub repository"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-epc-data-cleaning-and-processing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. EPC Data Cleaning and Processing</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-univariate-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Univariate diagnostics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-bivariate-diagnostics.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">4. Bivariate diagnostics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-regression-based-diagnostic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Regression-based diagnostic</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-diagnostics-using-multivariable-machine-learning-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Diagnostics Using Multivariable Machine Learning Methods</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-documentary-sources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Documentary sources</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#destination-residential-vs-non-residential-w1_s2" id="toc-destination-residential-vs-non-residential-w1_s2" class="nav-link active" data-scroll-target="#destination-residential-vs-non-residential-w1_s2">Destination: residential vs non-residential (<code>W1_S2</code>)</a></li>
+  <li><a href="#certificate-scope-whole-building-vs-single-unit-vs-group-of-units-w2_s2" id="toc-certificate-scope-whole-building-vs-single-unit-vs-group-of-units-w2_s2" class="nav-link" data-scroll-target="#certificate-scope-whole-building-vs-single-unit-vs-group-of-units-w2_s2">Certificate scope: whole building vs single unit vs group of units (<code>W2_S2</code>)</a></li>
+  <li><a href="#number-of-units-vs-whole-building-w3_s2" id="toc-number-of-units-vs-whole-building-w3_s2" class="nav-link" data-scroll-target="#number-of-units-vs-whole-building-w3_s2">Number of units vs whole building (<code>W3_S2</code>)</a></li>
+  <li><a href="#reason-for-certificate-w4_s2" id="toc-reason-for-certificate-w4_s2" class="nav-link" data-scroll-target="#reason-for-certificate-w4_s2">Reason for certificate (<code>W4_S2</code>)</a></li>
+  <li><a href="#global-energy-class-vs-envelope-and-performance-indicators-w5_s2" id="toc-global-energy-class-vs-envelope-and-performance-indicators-w5_s2" class="nav-link" data-scroll-target="#global-energy-class-vs-envelope-and-performance-indicators-w5_s2">Global energy class vs envelope and performance indicators (<code>W5_S2</code>)</a></li>
+  <li><a href="#energy-class-vs-new-construction-w6_s2" id="toc-energy-class-vs-new-construction-w6_s2" class="nav-link" data-scroll-target="#energy-class-vs-new-construction-w6_s2">Energy class vs new construction (<code>W6_S2</code>)</a></li>
+  <li><a href="#energy-carrier-versus-consumption-consistency-w7_s2" id="toc-energy-carrier-versus-consumption-consistency-w7_s2" class="nav-link" data-scroll-target="#energy-carrier-versus-consumption-consistency-w7_s2">Energy carrier versus consumption consistency (<code>W7_S2</code>)</a></li>
+  <li><a href="#consumption-versus-energy-carrier-consistency-w8_s2" id="toc-consumption-versus-energy-carrier-consistency-w8_s2" class="nav-link" data-scroll-target="#consumption-versus-energy-carrier-consistency-w8_s2">Consumption versus energy carrier consistency (<code>W8_S2</code>)</a></li>
+  <li><a href="#consistency-between-energy-class-and-epglnren-w9_s2" id="toc-consistency-between-energy-class-and-epglnren-w9_s2" class="nav-link" data-scroll-target="#consistency-between-energy-class-and-epglnren-w9_s2">Consistency between Energy Class and EPgl,nren (<code>W9_S2</code>)</a></li>
+  <li><a href="#consistency-between-periodic-thermal-transmittance-and-year-of-construction-w10_s2" id="toc-consistency-between-periodic-thermal-transmittance-and-year-of-construction-w10_s2" class="nav-link" data-scroll-target="#consistency-between-periodic-thermal-transmittance-and-year-of-construction-w10_s2">Consistency between periodic thermal transmittance and year of construction (<code>W10_S2</code>)</a></li>
+  <li><a href="#consistency-of-epglnren-values-for-new-constructions-w11_s2" id="toc-consistency-of-epglnren-values-for-new-constructions-w11_s2" class="nav-link" data-scroll-target="#consistency-of-epglnren-values-for-new-constructions-w11_s2">Consistency of EPgl,nren values for new constructions (<code>W11_S2</code>)</a></li>
+  <li><a href="#recommended-interventions-w12_s2" id="toc-recommended-interventions-w12_s2" class="nav-link" data-scroll-target="#recommended-interventions-w12_s2">Recommended interventions (<code>W12_S2</code>)</a></li>
+  <li><a href="#software-generated-values-w20_s2w24_s2" id="toc-software-generated-values-w20_s2w24_s2" class="nav-link" data-scroll-target="#software-generated-values-w20_s2w24_s2">Software-generated values (<code>W20_S2–W24_S2</code>)</a></li>
+  <li><a href="#recurrences-outside-the-overall-score-w30_s2-w31_s2" id="toc-recurrences-outside-the-overall-score-w30_s2-w31_s2" class="nav-link" data-scroll-target="#recurrences-outside-the-overall-score-w30_s2-w31_s2">Recurrences outside the overall score (<code>W30_S2, W31_S2</code>)</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">4. Bivariate diagnostics</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="destination-residential-vs-non-residential-w1_s2" class="level2">
+<h2 class="anchored" data-anchor-id="destination-residential-vs-non-residential-w1_s2">Destination: residential vs non-residential (<code>W1_S2</code>)</h2>
+<p>A logical consistency check was applied to verify the mutual exclusivity of the two destination variables <code>residenziale</code> (residential use) and <code>non_residenziale</code> (non-residential use). According to the study design, exactly one of the two variables must be marked as “Yes”, while the other must be “No”. This rule is equivalent to an exclusive OR (XOR) condition between the two variables.</p>
+<p>A control variable (<code>W1_S2</code>) was then defined as follows: <em><code>W1_S2=0</code></em> if exactly one of the two indicators was equal to 1 (valid condition), and <em><code>W1_S2=1</code></em> if both were equal to 0 or both were equal to 1 (inconsistent condition).</p>
+</section>
+<section id="certificate-scope-whole-building-vs-single-unit-vs-group-of-units-w2_s2" class="level2">
+<h2 class="anchored" data-anchor-id="certificate-scope-whole-building-vs-single-unit-vs-group-of-units-w2_s2">Certificate scope: whole building vs single unit vs group of units (<code>W2_S2</code>)</h2>
+<p>A logical consistency check was applied to verify the mutual exclusivity among the three certificate scope variables <code>gruppo_unita_immobiliari</code> (group of units), <code>intero_edificio</code> (whole building), and <code>unita_immobiliare</code> (single unit). According to the study design, exactly one of these variables must be marked as “Yes”.</p>
+<p>A control variable (<code>W2_S2</code>) was defined as follows: <code>W2_S2=0</code> if exactly one of the three indicators was equal to 1 (valid condition), and <code>W2_S2=1</code> if none or more than one indicator was equal to 1 (inconsistent condition). This rule is equivalent to a three-variable XOR (exclusive OR) condition.</p>
+</section>
+<section id="number-of-units-vs-whole-building-w3_s2" class="level2">
+<h2 class="anchored" data-anchor-id="number-of-units-vs-whole-building-w3_s2">Number of units vs whole building (<code>W3_S2</code>)</h2>
+<p>The check applies the rule that an EPC refers to a single building unit, regardless of whether the unit shares its use, its air-conditioning systems and its characteristics with other units of the same building (DDUO 2456/2017, Annex, point 12.2). The exceptions are the buildings of point 11.2, letters b) and c): buildings with a Servizio Energia or Servizio Energia Plus contract, and public buildings with a contract for the management of the heating or air-conditioning systems. The check assigns 2 points to a whole building with more than 10 units, or to a group of units, without an admitted reason, which is read in the text of the reason “other”; a group of units is flagged also when the number of units is missing. It assigns 1 point, as a formal error, to a whole building with 2 to 10 units, and no point to a whole building with more than 10 units and an admitted reason. Garages, cellars and storage rooms are not counted among the units (collection of FAQ of the CENED website, ARIA S.p.A., update of 16 March 2023, FAQ 9.5 d). The check flags 10,104 certificates.</p>
+</section>
+<section id="reason-for-certificate-w4_s2" class="level2">
+<h2 class="anchored" data-anchor-id="reason-for-certificate-w4_s2">Reason for certificate (<code>W4_S2</code>)</h2>
+<p>A logical consistency check was applied to the six variables describing the reason for certificate: <code>nuova_costruzione</code> (new construction), <code>passaggio_proprieta</code> (change of ownership), <code>locazione</code> (rental), <code>ristrutturazione_importante</code> (major renovation), <code>oggetto_altro</code> (other), and <code>riqualificazione_energetica</code> (energy improvement).<br>
+The five reasons other than <code>oggetto_altro</code> are the standard reasons. According to the CENED+2 user manual (version of 15 October 2019, Module C, section “Motivazione APE”), more than one reason can be selected, provided that the reasons are compatible, and when “other” is selected the reason must be written in the text box (<code>oggetto_altro_txt</code>); the release notes of version 1.1.0 add the possibility of selecting a single reason different from the five on the first page of the certificate. “Other” can therefore be ticked together with a standard reason, and it counts as a reason only when its description is filled in, that is, not empty and different from “false”. A control variable (<code>W4_S2</code>) was defined as follows: <code>W4_S2=1</code> if no valid reason is given or if two or more standard reasons are ticked, and <code>W4_S2=0</code> otherwise. The warning for two or more standard reasons concerns 4 certificates. The text “false” appears in the description from 12 May 2021 onwards (CENED+2 version 1.1.12), always with “other” ticked. When “other” is the only reason ticked and its description is “false”, the certificate receives no penalty here and is recorded by the check <code>W22_S2</code>.</p>
+</section>
+<section id="global-energy-class-vs-envelope-and-performance-indicators-w5_s2" class="level2">
+<h2 class="anchored" data-anchor-id="global-energy-class-vs-envelope-and-performance-indicators-w5_s2">Global energy class vs envelope and performance indicators (<code>W5_S2</code>)</h2>
+<p>A logical consistency check was applied to verify the coherence between the global energy class (<code>classe_energetica</code>) and the envelope (<code>pe</code>) and performance (<code>pi</code>) indicators. High energy classes (A4 or A3) are expected to correspond to good envelope and performance indicators, while low energy classes (F or G) should not be associated with high performance levels. A control variable (<code>W5_S2</code>) was defined to flag violations of the following logical conditions:</p>
+<p>• <code>classe_energetica</code> ∈ <code>{A4, A3} AND pi = “Red”;</code></p>
+<p>• <code>classe_energetica</code> ∈ <code>{F, G} AND pi = “Green”;</code></p>
+<p>• <code>classe_energetica</code> ∈ <code>{A4, A3} AND pe = “Red”.</code></p>
+<p>Each violation increased <code>W5_S2</code> by 1.</p>
+<p>Classes A4 and A3 with a red winter or summer indicator are not flagged when district heating, a heat pump or biomass appears among the systems of the certificate (type or carrier of heating, domestic hot water or renewable production): according to the energy assessor, a high class driven by the energy source is an explanation, not an anomaly. The rule on classes F and G with a green winter indicator is unchanged. The check flags 176 certificates.</p>
+</section>
+<section id="energy-class-vs-new-construction-w6_s2" class="level2">
+<h2 class="anchored" data-anchor-id="energy-class-vs-new-construction-w6_s2">Energy class vs new construction (<code>W6_S2</code>)</h2>
+<p>A logical consistency check was applied to verify the coherence between the global energy class (<code>classe_energetica</code>) and the <code>nuova_costruzione</code> (new construction) indicator reported in the EPC. Newly constructed buildings are expected to achieve high energy efficiency ratings and should not fall into low energy classes (E, F, or G).</p>
+<p>A control variable (<code>W6_S2</code>) was defined based on the following logical condition:</p>
+<p><code>nuova_costruzione = “Yes” AND classe_energetica</code> ∈ <code>{E, F, G}.</code></p>
+<p>Records satisfying this condition were flagged (<code>W6_S2=1</code>), whereas all others were considered consistent.</p>
+</section>
+<section id="energy-carrier-versus-consumption-consistency-w7_s2" class="level2">
+<h2 class="anchored" data-anchor-id="energy-carrier-versus-consumption-consistency-w7_s2">Energy carrier versus consumption consistency (<code>W7_S2</code>)</h2>
+<p>This diagnostic verifies the internal consistency between the declared energy carriers and the corresponding energy consumption values reported in the certificate.</p>
+<p>Each energy system (space heating, cooling, domestic hot water, etc.) is associated with one or more energy carrier variables, for example, natural gas, fuel oil, electricity, biomass, or district heating. The variables considered include all those describing the carrier used by each subsystem (such as <code>ci_vettore_energetico_1</code>, <code>ce_vettore_energetico_2</code>, <code>pa_vettore_energetico</code>, and others).</p>
+<p>To ensure comparability across systems, carrier labels were first harmonized (e.g., <em>gasolio e olio combustibile</em> → <em>gasolio</em>). Each declared carrier was then matched to its corresponding consumption variable (e.g., <em>gas_naturale</em> → <em>consumi_gas_naturale</em>, <em>energia_elettrica</em> → <em>consumi_energia_elettrica</em>).</p>
+<p>For each record, the algorithm checks whether the consumption values associated with the declared carriers are logically consistent, that is, strictly positive and non-missing. Whenever one or more of the matched consumption variables are zero, negative, or missing, a warning is raised (<code>warn_ve_cons</code>), proportional to the number of inconsistencies detected.</p>
+<p>Three rules complete the matching. In the fields of renewable production, a photovoltaic system is compared with the photovoltaic item and a solar thermal system with the solar thermal item, whatever the declared carrier: the two systems are identified from the system type (<code>pfr_tipo_impianto_1</code>, <code>pfr_tipo_impianto_2</code>), because the carrier of a photovoltaic system is electricity. For the carrier <em>biomasse liquide e gassose</em> (liquid and gaseous biomass), it is sufficient that one of the two corresponding items, liquid biomass or gaseous biomass, is positive. For electricity, it is sufficient that either the electricity item or the photovoltaic item is positive, because electricity can come from the grid or from photovoltaic production. The rules on solar energy and electricity follow the definition of on-site renewable sources of DDUO 18546/2019 (Annex H, §2.1.1), which include the solar energy captured within the system boundary by solar collectors and photovoltaic panels. The rule on biomass reflects DM 26/06/2015, where <em>biomasse liquide e gassose</em> is a single carrier in the table of conversion factors, whereas liquid and gaseous biomass are separate rows in the table of energy sources of the certificate (Guidelines for the EPC, Appendix B).</p>
+<p>The check follows the chain of the systems, from the declaration to the data, with four rules: (1) a real generator of heating, cooling or domestic hot water whose service has a zero energy performance index (the value 999.99 of <code>W21_S2</code> excluded) receives 1 point for each system field; (2) a declared carrier or renewable system whose consumption item is missing or not positive receives, with the matching rules above, 1 point for each missing item rather than for each declaration, so that a carrier declared for several services counts once; (3) a heat pump in the list of renewable systems with a zero or missing energy taken from the environment (item “other”) receives 1 point from CENED+2 version 1.1.9 (9 January 2018), when the heat pump is the only real heating generator and no system is undersized; (4) summer air conditioning declared without a cooling generator, and mechanical ventilation declared with a zero ventilation index, receive 1 point each.</p>
+<p>In rule 2, biomass is checked only when it is the only real heating generator and the system is not undersized: in bivalent systems, the contribution of biomass is set to zero when certain devices are not present (DDUO 2456/2017, Annex H, §11.8.4.1, on the share of useful energy attributed to biomass generators in bivalent systems), so that a zero biomass consumption next to another generator can be correct. A photovoltaic system without self-consumption is not flagged when energy is exported and grid electricity is zero, because the surplus produced on site and exported does not contribute to the energy performance of the building (DM 26/06/2015, minimum requirements, Annex 1, §1.1, paragraph 1, letter d, point ii). Rule 3 starts from version 1.1.9, which introduced further checks of reasonableness and admissibility on the data of the systems (release notes); rules 1 and 4 follow from the chain of the systems: a real generator produces an energy performance index of its service, and a declared service has a system. The check flags 41,621 certificates.</p>
+<p>This procedure allows the identification of incoherent cases, such as systems declaring the use of a given energy source but reporting no corresponding consumption, or implausible negative readings, thus ensuring the internal validity of the energy-balance information provided in the dataset.</p>
+</section>
+<section id="consumption-versus-energy-carrier-consistency-w8_s2" class="level2">
+<h2 class="anchored" data-anchor-id="consumption-versus-energy-carrier-consistency-w8_s2">Consumption versus energy carrier consistency (<code>W8_S2</code>)</h2>
+<p>This diagnostic mirrors the previous check (<code>W7_S2</code>) but applies the verification in the opposite direction. Instead of starting from the declared energy carriers, the algorithm begins with the reported energy consumption values and checks whether the corresponding carriers are consistent with them.</p>
+<p>For each record, all consumption variables with strictly positive values are identified and mapped to their expected carrier labels (e.g., <em>consumi_gas_naturale</em> → <em>gas_naturale</em>, <em>consumi_gpl</em> → <em>gpl</em>). The set of declared carriers is then retrieved from the fields describing each subsystem (such as <code>ci_vettore_energetico_1</code>, <code>ce_vettore_energetico_2</code>, <code>pa_vettore_energetico</code>, etc.), after harmonizing the carrier nomenclature (e.g., <em>gasolio e olio combustibile</em> → <em>gasolio</em>, <em>biomasse_liquide_e_gassose</em> → <em>biomasse_liquide</em> + <em>biomasse_gassose</em>).</p>
+<p>The diagnostic then compares the two sets. Whenever a positive consumption is reported for an energy source that does not appear among the declared carriers or, for the items listed below, among the declared system types for that building, a warning is issued. The indicator counts the number of such mismatches per record, and its aggregated version (<code>W8_S2</code>) provides a measure of the overall inconsistency between the reported consumptions and the declared energy vectors.</p>
+<p>The comparison follows four rules. First, for fuels (natural gas, LPG, diesel and fuel oil, coal), district heating and solid biomass, the carrier with the same name must be declared; for liquid and gaseous biomass, the carrier <em>biomasse liquide e gassose</em>. Second, for photovoltaic, solar thermal, wind, district cooling and the item “other” (<code>cons_Altro</code>), the corresponding system type must be declared in at least one service: a photovoltaic system, a solar thermal system (the solar thermal carrier is also accepted), a wind system, district cooling and, for “other”, a heat pump. Third, electricity is flagged only when neither a system nor the electric carrier is declared in any service. Fourth, when heating or domestic hot water is simulated, natural gas is not checked, because the calculation simulates a natural-gas generator (Section 3); an empty field that is not simulated is a missing value, and natural gas is checked.</p>
+<p>These rules have the following basis. The solar energy captured by collectors and photovoltaic panels and the thermal energy taken from air, ground and water are on-site renewable sources (DDUO 18546/2019, Annex H, §2.1.1): they correspond to a system, not to a carrier with the same name. The item “other” appears for the first time on 24 February 2016, the date of CENED+2 version 1.1.2, whose release notes mention the calculation of the energy extracted from the environment in the presence of heat pumps; before that date no certificate with a heat pump has a positive value of this item, and overall 99.91% of the certificates with a positive value have a heat pump. We therefore read this item as the energy taken from the environment by heat pumps; the 90 certificates with a positive value and no heat pump remain flagged. Electricity is also consumed by the auxiliaries of the systems of each service (DDUO 18546/2019, Annex H, §2.5), so that a positive electricity consumption is consistent with any declared system. The simulated system has no electricity consumption of its own, because the efficiencies of the standard system already include the auxiliaries (DDUO 18546/2019, Annex B, §1.2.1, point 6); the 49 certificates with a positive electricity consumption and no declared system all have simulated heating.</p>
+<p>The check also follows the chain of the systems, from the data to the declaration. In addition to the rules above, applied item by item, it assigns 1 point for: an energy performance index of heating or domestic hot water above zero without a system (neither real nor simulated; the code 0.51 of domestic hot water excluded); a cooling index above zero without a cooling generator; a real cooling generator with summer air conditioning declared as “No”; and a ventilation index above zero without a declared mechanical ventilation. A consumption of solar thermal, photovoltaic or wind energy without the corresponding system is not flagged when both fields of the renewable systems are filled, because a third system does not appear in the file while its consumption does. The check flags 2,286 certificates.</p>
+<p>This control complements <code>W7_S2</code> by ensuring bidirectional coherence between the declared energy systems and their corresponding consumption data, thereby strengthening the internal reliability of the energy certificate database.</p>
+</section>
+<section id="consistency-between-energy-class-and-epglnren-w9_s2" class="level2">
+<h2 class="anchored" data-anchor-id="consistency-between-energy-class-and-epglnren-w9_s2">Consistency between Energy Class and EPgl,nren (<code>W9_S2</code>)</h2>
+<p>Verifying the consistency between the energy class and the non-renewable global energy performance index (EPgl,nren) is crucial for EPCs. The energy class represents the final and most visible outcome of the certification process. It is the element used by citizens, technicians, and the real estate market to evaluate a building’s energy performance.</p>
+<p>The energy class is directly derived from the EPgl,nren value through predefined regulatory thresholds. Therefore, any inconsistency between the two compromises the reliability of the entire energy certification system. Such discrepancies may result from data-entry errors, computational mistakes, or intentional data manipulation.</p>
+<p>In Lombardy, these aspects are governed by the Regional Decree DDUO 6480/2015, which regulates building energy efficiency and the EPCs. According to this decree, the energy class must be determined based on the ratio:</p>
+<p><span class="math display">\[r_{EP}\  = \frac{EPgl,nren}{EPgl,nren,rif}\]</span></p>
+<p>where EPgl,nren,rif is the non-renewable global energy performance index of a reference building. This reference building is a “virtual” construction with the same geometry, orientation, and location as the actual building, but with standardized technical characteristics defined by regulation (e.g., thermal transmittance, system efficiency, etc.).</p>
+<p>For each energy class, the threshold values of EPgl,nren (defined as the product of a class-specific constant and EPgl,nren,rif) are reported in Table 5 of the DDUO 6480/2015 decree. These class-specific constants therefore represent the threshold values for the <span class="math inline">\(r_{EP}\)</span> ratio.</p>
+<p><strong>Table 1.</strong> Classification scale of buildings based on the non-renewable global energy performance index, reproduced from Table 5 (p.&nbsp;24) of Decree DDUO 6480/2015.</p>
+<p><img src="figures/table-1.png" class="img-fluid" alt="Table 1" width="680"></p>
+<p>The check verifies that the classes reported in the certificate are consistent with each other. The scale of the classes is defined from the non-renewable global index of the reference building, EP<sub>gl,nren,rif,standard</sub>, which separates classes A1 and B (DDUO 2456/2017, Annex, point 16.2, and Table 4 of point 16.3): each class corresponds to an interval of the ratio between EP<sub>gl,nren</sub> and this reference value (Table 1). The certificate reports several pairs of index and class computed on the same scale: the building, the comparable new building, the recommended interventions 1–7 and the set of interventions. Each pair bounds the reference value S: if the class extends from lo to hi times S, then EP / hi ≤ S &lt; EP / lo, with a tolerance of 0.5%. The check assigns 1 point when no value of S is consistent with all the pairs.</p>
+<p>Intervention 4 (summer air conditioning), when the building has no cooling, and intervention 5 are excluded, because they add a service and change the reference: only the services actually present in the building are considered, except heating and, in the residential sector, domestic hot water, which are always considered present (point 16.4). For the same reason, intervention 7 and the set of interventions are excluded when intervention 4 or 5 is among the single interventions. The check flags 34,857 certificates.</p>
+</section>
+<section id="consistency-between-periodic-thermal-transmittance-and-year-of-construction-w10_s2" class="level2">
+<h2 class="anchored" data-anchor-id="consistency-between-periodic-thermal-transmittance-and-year-of-construction-w10_s2">Consistency between periodic thermal transmittance and year of construction (<code>W10_S2</code>)</h2>
+<p>The periodic thermal transmittance (Y<sub>IE</sub>) quantifies the ability of a building envelope to attenuate and delay heat transfer under periodic thermal loads, such as daily temperature fluctuations. It is a key parameter for assessing the dynamic thermal behavior of opaque components and their contribution to summer comfort and overall energy performance. Within EPCs, an accurate estimation of this index is essential, as unrealistic or inconsistent values can lead to significant errors in the evaluation of cooling demand and in the assignment of the energy class. For this reason, a systematic quality control of the periodic thermal transmittance data is necessary to ensure the physical consistency and reliability of EPC records.</p>
+<p>The check assigns 1 point when at least one of the following conditions holds:</p>
+<ul>
+<li><p>Y<sub>IE</sub> above 1, a plausible limit;</p></li>
+<li><p>Y<sub>IE</sub> above 0.18 for buildings constructed from 2016, above 0.20 for new constructions and above 0.20 for buildings constructed from 2009 to 2015 (the limit for horizontal and inclined opaque walls of DGR VIII/8745/2008 and DPR 59/2009), only where the national summer requirement applies: outside climatic zone F, where the monthly mean irradiance on the horizontal plane in the month of maximum summer insolation, I<sub>m,s</sub>, is at least 290 W/m² (DM 26/06/2015, minimum requirements, Annex 1, §3.3, point 4, letter b). In Lombardy the condition is never met, since I<sub>m,s</sub> ranges between 242 and 285 W/m² in the twelve provinces (DDUO 6480/2015, Annex H, Annex 1, Table III, with the method of UNI 10349-1), so that these rules do not flag any certificate; in a region where the condition is met, they apply province by province;</p></li>
+<li><p>classes A2–A4 with Y<sub>IE</sub> above 0.20, only when no energy source explains the class (district heating, heat pump or biomass, as in <code>W5_S2</code>);</p></li>
+<li><p>Y<sub>IE</sub> missing;</p></li>
+<li><p>Y<sub>IE</sub> above 0 and below 0.008 in classes B–G, a lower limit indicated on a physical basis by the energy assessor.</p></li>
+</ul>
+<p>For buildings constructed after 2006, the code also offers a limit of 0.30 as an option. Y<sub>IE</sub> equal to zero is checked by <code>W10_S1</code> and <code>W23_S2</code>, and A<sub>sol</sub> equal to zero by <code>W3_S1</code>. The check flags 48,846 certificates.</p>
+</section>
+<section id="consistency-of-epglnren-values-for-new-constructions-w11_s2" class="level2">
+<h2 class="anchored" data-anchor-id="consistency-of-epglnren-values-for-new-constructions-w11_s2">Consistency of EPgl,nren values for new constructions (<code>W11_S2</code>)</h2>
+<p>The check applies to new constructions with a construction year from 2016 and assigns 1 point for each of two rules: (1) a renewable share below 50%, computed on heating, domestic hot water and cooling together or on domestic hot water alone; buildings whose heating and domestic hot water are entirely supplied by district heating, and single units with a generator above 35 kW (central system), are excluded; (2) no electric system from renewable sources, that is, no photovoltaic or wind system in the list of renewable systems and no photovoltaic or wind production; certificates with both fields of the list filled are excluded.</p>
+<p>The rules follow the obligations to integrate renewable sources that apply from 1 January 2016 to new buildings and to major renovations of first level: coverage by renewable sources of 50% of the primary energy demand for domestic hot water and of 50% of the sum of the demands for domestic hot water, heating and cooling, and the installation of electric systems powered by renewable sources (DDUO 2456/2017, Annex, point 6.14, letter c). The first two obligations do not apply to buildings connected to a district heating network that covers their whole heat demand for heating and domestic hot water (point 6.16, iii). The check flags 5,820 certificates.</p>
+</section>
+<section id="recommended-interventions-w12_s2" class="level2">
+<h2 class="anchored" data-anchor-id="recommended-interventions-w12_s2">Recommended interventions (<code>W12_S2</code>)</h2>
+<p>The recommended interventions are a mandatory element of the EPC: their absence is a failure of the certifier and is verified in the conformity checks. The indication can be omitted only for buildings in classes A3 and A4, when the certifier declares that further interventions are not cost-effective, and, from 4 January 2020, also for EPCs issued for new construction or major renovation. A recommended intervention must improve the energy performance of the building in terms of both EP<sub>gl,nren</sub> and achievable class, or improve EP<sub>gl,nren</sub> for the same class (DDUO 2456/2017, Annex, point 12.14; DDUO 18546/2019, Annex, point 12.14, published on 4 January 2020). This check assigns 1 point for each element of the section of recommended interventions that does not conform to these rules:</p>
+<ul>
+<li><p>a section without interventions, with the exemptions above;</p></li>
+<li><p>a building without heating system (simulated because absent) with no single intervention on the opaque or transparent envelope, from 21 October 2015 (MISE FAQ 14), with the same exemptions;</p></li>
+<li><p>each intervention with an achievable index equal to zero, a payback time equal to zero, or an achievable index not better than the current one;</p></li>
+<li><p>the set of interventions, when the cumulative intervention is reported without single interventions; when, with a single intervention, the cumulative and the single intervention differ by more than 0.05 kWh/m² and both are different from zero; when the cumulative is missing with two or more single interventions; or when, with two or more single interventions that all improve the index, the cumulative is worse than the best single intervention by more than 0.05 kWh/m².</p></li>
+</ul>
+<p>The cumulative intervention is the result of all the interventions together (DM 26/06/2015, Guidelines for the EPC, Appendix B; CENED+2 user manual, Module F, F|8); the tolerance of 0.05 kWh/m² ignores small differences in the decimals. A payback time equal to zero is flagged because, according to the energy assessor, it is almost always different from zero. Until CENED+2 version 1.1.10 (15 October 2018), EPCs with an empty section could be registered; according to the release notes, this version added a check in the regional register that prevents their registration. The check flags 209,835 certificates (18.8%).</p>
+</section>
+<section id="software-generated-values-w20_s2w24_s2" class="level2">
+<h2 class="anchored" data-anchor-id="software-generated-values-w20_s2w24_s2">Software-generated values (<code>W20_S2–W24_S2</code>)</h2>
+<p>Five checks record values written by the CENED+2 software that are not measurements. A value is recorded by these checks when three conditions hold: it appears or disappears from a given version of the software; the reason for it is not clearly documented in the release notes or in the regulations; and it would change the result of one of the other checks. For example, the missing label of the simulated systems is not recorded here, because the calculation of the simulated efficiency could be reconstructed from the regulations (Section 3).</p>
+<ul>
+<li><p><code>W20_S2</code>: at least one consumption item is empty, heating or domestic hot water is simulated, and the certificate was submitted on or after 12 May 2021 (version 1.1.12). These items receive no penalty in <code>W2_S1</code>.</p></li>
+<li><p><code>W21_S2</code>: at least one efficiency equals 999.99 while the non-renewable primary energy of the same service is 0, and the certificate was submitted on or after 15 October 2019 (version 1.1.11). These values receive no penalty in <code>W5_S1</code>.</p></li>
+<li><p><code>W22_S2</code>: “other” is the only reason ticked and its description is “false”, and the certificate was submitted on or after 12 May 2021 (version 1.1.12). These certificates receive no penalty in <code>W4_S2</code>. When a standard reason is also ticked, the result of <code>W4_S2</code> does not depend on the text “false”, and the case is not recorded.</p></li>
+<li><p><code>W23_S2</code>: Y<sub>IE</sub> equals zero and the certificate was submitted before 15 January 2016 (version 1.1.0, which made final the section on nearly zero-energy buildings). These certificates receive no penalty in <code>W10_S1</code>.</p></li>
+<li><p><code>W24_S2</code>: the non-renewable global index and the consumption, both calculated by the software, are inconsistent with each other (the condition of <code>W4l_S1</code>), and the certificate was submitted before 17 October 2016 (version 1.1.6). These certificates receive no penalty in <code>W4l_S1</code>.</p></li>
+</ul>
+<p>Each check assigns one point per certificate. Each check uses the same function of the code with which the corresponding check (<code>W2_S1</code>, <code>W5_S1</code>, <code>W4_S2</code>, <code>W10_S1</code> and <code>W4l_S1</code>) identifies the cases that are not penalized, so that the cases without penalty in that check are exactly those recorded by the new one, and each case is counted only once. <code>W20_S2</code>, <code>W21_S2</code>, <code>W22_S2</code>, <code>W23_S2</code> and <code>W24_S2</code> flag 19,133 (1.72%), 31,926 (2.87%), 20,936 (1.88%), 9,474 (0.85%) and 5,596 (0.50%) certificates, respectively, and 84,462 certificates (7.6%) are flagged by at least one of them.</p>
+<p>The reason why the software writes these values is not clearly documented (for <code>W20_S2</code>, the release notes of version 1.1.12 document only the automatic simulation of the missing services; for <code>W24_S2</code>, the release notes of version 1.1.6 do not mention it). We associate the values with the software releases because they appear or disappear at the release dates: before those dates the values are absent from the archive or the same cases are recorded differently (<code>W20_S2</code>, <code>W21_S2</code>, <code>W22_S2</code>), or they are frequent until the release and rare afterwards (<code>W23_S2</code>, <code>W24_S2</code>). We believe that they are encoding issues but, in the absence of clear evidence, we record them separately. Being defined as separate checks, they can be included in or excluded from the overall score, depending on the purpose of the analysis (Section 6.3).</p>
+<p>In the multivariate models of Sections 5 and 6 (XGBoost, Extended Isolation Forest and autoencoder), the value 999.99 recorded by <code>W21_S2</code> enters as 0, the value that the same case almost always had before version 1.1.11; in the dataset the value is left unchanged. If it were treated as a missing value, the Extended Isolation Forest and the autoencoder would not score these certificates. In a test of the three possible treatments (as a number, as a missing value, as 0), the share of certificates with <code>Wtot</code> = 0 changed by less than 0.2 percentage points.</p>
+</section>
+<section id="recurrences-outside-the-overall-score-w30_s2-w31_s2" class="level2">
+<h2 class="anchored" data-anchor-id="recurrences-outside-the-overall-score-w30_s2-w31_s2">Recurrences outside the overall score (<code>W30_S2, W31_S2</code>)</h2>
+<p>Two further checks record recurrent errors without entering the overall score; each assigns 1 point per certificate. <code>W30_S2</code> flags a single unit (neither a whole building nor a group of units) that declares one unit in the building, a frequent error documented by the Friuli Venezia Giulia Region (<em>Errore frequente negli APE: oggetto dell’attestato/numero unità immobiliari</em>, 29 May 2025); the consistency at 35 kW of <code>W8a_S1</code>–<code>W8g_S1</code> is a subset of these cases. <code>W31_S2</code> flags grid electricity equal to zero or missing, without photovoltaic systems or production, without services with an electric carrier and a missing item (those cases are flagged by <code>W7_S2</code>), and with at least one real system; with simulated systems only, a zero value is correct. The energy assessor flagged the second case in the blind assessment, and indicated that the electricity of the auxiliaries is optional data. The two checks flag 432,162 (38.8%) and 343,009 (30.8%) certificates. They show recurrent practices in filling in the certificate that a controller could examine; recording them outside the overall score is a choice of the authors.</p>
+<p><strong>Figure 2.</strong> Distribution of the total number of cross-variable inconsistencies (<code>Wtot_S2</code>) in the dataset. Bars represent the percentage of Energy Performance Certificates showing zero, one, or multiple inconsistencies across the twelve logical checks and the five checks on software-generated values (<code>W20_S2</code>–<code>W24_S2</code>); without the latter, the share of certificates with <code>Wtot_S2</code> = 0 is 71.5% instead of 66.2%.</p>
+<p><img src="figures/figure-2.png" class="img-fluid" alt="Figure 2" width="680"></p>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/alessio-pirola\.github\.io\/RADAR\/epc\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./03-univariate-diagnostics.html" class="pagination-link" aria-label="3. Univariate diagnostics">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">3. Univariate diagnostics</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./05-regression-based-diagnostic.html" class="pagination-link" aria-label="5. Regression-based diagnostic">
+        <span class="nav-page-text">5. Regression-based diagnostic</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>RADAR · BODaI-Lab, University of Brescia</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

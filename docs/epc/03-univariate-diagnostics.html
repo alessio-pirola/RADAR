@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3. Univariate diagnostics – RADAR – EPC technical guide</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./04-bivariate-diagnostics.html" rel="next">
+<link href="./02-epc-data-cleaning-and-processing.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-db527c980c5dca2ffb8fed14ab8bd689.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+    <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-univariate-diagnostics.html">3. Univariate diagnostics</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">RADAR – EPC technical guide</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/alessio-pirola/RADAR" title="" class="quarto-navigation-tool px-1" aria-label="GitHub repository"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-epc-data-cleaning-and-processing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. EPC Data Cleaning and Processing</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-univariate-diagnostics.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">3. Univariate diagnostics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-bivariate-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Bivariate diagnostics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-regression-based-diagnostic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Regression-based diagnostic</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-diagnostics-using-multivariable-machine-learning-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Diagnostics Using Multivariable Machine Learning Methods</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-documentary-sources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Documentary sources</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#system-groups" id="toc-system-groups" class="nav-link active" data-scroll-target="#system-groups">System groups</a></li>
+  <li><a href="#simulated-services" id="toc-simulated-services" class="nav-link" data-scroll-target="#simulated-services">Simulated services</a></li>
+  <li><a href="#number-of-building-units-w1_s1" id="toc-number-of-building-units-w1_s1" class="nav-link" data-scroll-target="#number-of-building-units-w1_s1">Number of building units (<code>W1_S1</code>)</a></li>
+  <li><a href="#energy-consumption-w2_s1" id="toc-energy-consumption-w2_s1" class="nav-link" data-scroll-target="#energy-consumption-w2_s1">Energy consumption (<code>W2_S1</code>)</a></li>
+  <li><a href="#surfaces-and-volumes-w3_s1" id="toc-surfaces-and-volumes-w3_s1" class="nav-link" data-scroll-target="#surfaces-and-volumes-w3_s1">Surfaces and volumes (<code>W3_S1</code>)</a></li>
+  <li><a href="#energy-performance-indices-and-exported-energy-w4_s1" id="toc-energy-performance-indices-and-exported-energy-w4_s1" class="nav-link" data-scroll-target="#energy-performance-indices-and-exported-energy-w4_s1">Energy performance indices and exported energy (<code>W4_S1</code>)</a></li>
+  <li><a href="#consistency-between-energy-performance-and-consumption-w4l_s1" id="toc-consistency-between-energy-performance-and-consumption-w4l_s1" class="nav-link" data-scroll-target="#consistency-between-energy-performance-and-consumption-w4l_s1">Consistency between energy performance and consumption (<code>W4l_S1</code>)</a></li>
+  <li><a href="#seasonal-average-system-efficiency-w5_s1" id="toc-seasonal-average-system-efficiency-w5_s1" class="nav-link" data-scroll-target="#seasonal-average-system-efficiency-w5_s1">Seasonal average system efficiency (<code>W5_S1</code>)</a></li>
+  <li><a href="#installation-year-vs.-construction-year-w6_s1" id="toc-installation-year-vs.-construction-year-w6_s1" class="nav-link" data-scroll-target="#installation-year-vs.-construction-year-w6_s1">Installation year vs.&nbsp;construction year (<code>W6_S1</code>)</a></li>
+  <li><a href="#construction-year-w7_s1" id="toc-construction-year-w7_s1" class="nav-link" data-scroll-target="#construction-year-w7_s1">Construction year (<code>W7_S1</code>)</a></li>
+  <li><a href="#nominal-power-of-the-generators-w8a_s1w8g_s1" id="toc-nominal-power-of-the-generators-w8a_s1w8g_s1" class="nav-link" data-scroll-target="#nominal-power-of-the-generators-w8a_s1w8g_s1">Nominal power of the generators (<code>W8a_S1–W8g_S1</code>)</a></li>
+  <li><a href="#co2-emissions-w9_s1" id="toc-co2-emissions-w9_s1" class="nav-link" data-scroll-target="#co2-emissions-w9_s1">CO2 emissions (<code>W9_S1</code>)</a></li>
+  <li><a href="#periodic-thermal-transmittance-equal-to-zero-w10_s1" id="toc-periodic-thermal-transmittance-equal-to-zero-w10_s1" class="nav-link" data-scroll-target="#periodic-thermal-transmittance-equal-to-zero-w10_s1">Periodic thermal transmittance equal to zero (<code>W10_S1</code>)</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">3. Univariate diagnostics</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Two definitions are used by several checks of this section and of Section 4: the system groups and the simulated services.</p>
+<section id="system-groups" class="level2">
+<h2 class="anchored" data-anchor-id="system-groups">System groups</h2>
+<p>The Tukey fences of <code>W2_S1</code>, of the checks of the families <code>W4</code> and <code>W5</code> and of <code>W9_S1</code>, and those of <code>W8a_S1</code>–<code>W8g_S1</code> together with the type of generator, are computed within nine groups of certificates with similar technical systems, rather than on the whole archive, which consists mainly of boilers; in this way, each certificate is compared with certificates that have systems of the same type. The groups (variable <code>gruppo_impianti</code>) are defined from the system types reported in the certificate for space heating, domestic hot water and renewable production. The following rules are applied in order, and the first rule that holds assigns the group:</p>
+<p>1. heating is simulated because the system is absent (see below): <em>Heating absent</em> (49,040 certificates, 4.4%);</p>
+<p>2. the first heating generator is a heat pump: <em>Heat pump</em> (51,722, 4.6%);</p>
+<p>3. the first heating generator is a combustion generator and a heat pump is reported elsewhere (second heating generator, domestic hot water or renewable production): <em>Boiler and heat pump with PV</em> if a photovoltaic system is also reported (30,730, 2.8%), otherwise <em>Boiler and heat pump without PV</em> (24,009, 2.2%);</p>
+<p>4. combustion generator with a photovoltaic, solar thermal, biomass or wind system: <em>Boiler with renewables</em> (53,891, 4.8%);</p>
+<p>5. combustion generator with a water heater for domestic hot water: <em>Boiler and water heater</em> (172,210, 15.5%);</p>
+<p>6. combustion generator also for domestic hot water: <em>Boiler</em> (646,159, 58.0%);</p>
+<p>7. district heating: <em>District heating</em> (51,339, 4.6%);</p>
+<p>8. all other cases, including an empty first heating generator that is not simulated, which is a missing value, and an undersized heating system with an empty second generator: <em>Other</em> (35,084, 3.1%).</p>
+<p>From version 1.1.9 of CENED+2 (9 January 2018), a system that does not cover the energy demand is reported with the label <em>Impianto simulato per sottodimensionamento</em> (system simulated for undersizing). When the undersizing factor exceeds 15%, the demand that the system does not cover (the whole demand, above 75%) is calculated with a natural-gas generator, for heating and domestic hot water, or with an electric chiller, for cooling (CENED+2 user manual, Module F, §F.1): the real generator therefore remains the system of the building. In the groups, these certificates are classified by the real generator. For heating, the second generator takes the place of the first, and the certificate is in <em>Other</em> when the second generator is empty (1,006 of the 11,701 certificates with an undersized heating system); for domestic hot water (2,753 certificates), the label counts as a combustion generator, because the simulated generator burns natural gas.</p>
+</section>
+<section id="simulated-services" class="level2">
+<h2 class="anchored" data-anchor-id="simulated-services">Simulated services</h2>
+<p>Space heating and, in the residential sector, domestic hot water are always considered present in the calculation of the energy performance: when one of them is absent, a standard system is simulated, which for both services is a natural-gas generator (DM 26/06/2015, Guidelines for the EPC, §2.1 and Table 1 of §5.1; DDUO 18546/2019, point 16.4 and Table 2). Until 11 May 2021, simulated heating is reported in the data with the system type <em>impianto simulato in quanto assente</em> (system simulated because absent). From version 1.1.12 of CENED+2 (12 May 2021), the software simulates the missing services automatically, and the system type and the energy carrier are left empty; some consumption items are left empty as well. For domestic hot water the label never appears, and the field is empty also before that date. An empty field can therefore be either a simulated system or an omitted value.</p>
+<p>The two cases are distinguished through the seasonal average efficiency of the service, which in a simulated system is that of the standard system. Heating is treated as simulated when the first heating generator has the label above, or is empty with an efficiency of 0.73; domestic hot water is treated as simulated when its generator has the label, or is empty with an efficiency of 0.57. An empty field with any other efficiency is a missing value. The two values follow from the efficiencies of the standard system (DDUO 18546/2019, Annex B, Tables 7 and 8) and from the non-renewable primary energy factor of natural gas, 1.05: 0.81 × 0.95 / 1.05 = 0.73 for heating and 0.70 × 0.85 / 1.05 = 0.57 for domestic hot water.</p>
+<p>A service is also treated as simulated when one of its generators has the label of undersizing described above and, for heating, when the second generator has the label <em>impianto simulato in quanto assente</em>; cooling is treated as simulated when one of its generators has either label. For cooling, the standard system is a vapour-compression chiller with an electric motor (DM 26/06/2015, Guidelines for the EPC, Table 1 of §5.1). Heating is simulated in 60,748 certificates (49,047 with an absent and 11,701 with an undersized system), domestic hot water in 49,602 (46,849 and 2,753) and cooling in 844 (all undersized); at least one service is simulated in 65,133 certificates.</p>
+<p>In all the checks of this section, the data that the software calculates for a simulated service are not compared with the fences and receive no penalty: the consumption of natural gas when heating or domestic hot water is simulated, because the simulated generator burns natural gas; the consumption of grid electricity when cooling is simulated, because the simulated chiller is electric; and the renewable and non-renewable energy performance indices and the efficiency of the simulated service. A value that the software calculates for a standard system is not entered by the certifier, so that a value outside the fences does not indicate an error in the certificate. CO<sub>2</sub> emissions are a global value of the certificate and are checked also when a service is simulated (<code>W9_S1</code>).</p>
+</section>
+<section id="number-of-building-units-w1_s1" class="level2">
+<h2 class="anchored" data-anchor-id="number-of-building-units-w1_s1">Number of building units (<code>W1_S1</code>)</h2>
+<p>The plausibility of the reported number of building units is assessed through three elementary checks combined into a single warning score.</p>
+<p>First, missing values are penalized as their absence indicates incomplete reporting of essential building data that should always be provided. These cases receive a penalty of 1. Second, logically invalid values (i.e., null or negative counts) are treated as severe errors and are assigned a penalty of 2. Third, atypical values are detected using Tukey’s fences applied to a variance-stabilized scale, specifically <span class="math inline">\(\log_{10}(x + 1)\)</span>. Inner and outer fences are defined as <span class="math inline">\(Q_{1} \pm 1.5\,\text{IQR}\)</span> and <span class="math inline">\(Q_{3} \pm 3\,\text{IQR}\)</span> respectively, where <span class="math inline">\(Q_{1}\)</span>, <span class="math inline">\(Q_{3}\)</span>, and <span class="math inline">\(\text{IQR}\)</span> are computed on the transformed series. Observations beyond the inner fences are marked as moderate outliers (penalty 1), while those beyond the outer fences are marked as extreme outliers (penalty 2).</p>
+<p>The three components (missingness, invalidity, and outlyingness) are summed to form the composite indicator <code>W1_S1</code>. By construction, higher scores indicate greater concern, with null or negative counts and extreme outliers contributing more heavily than simple missing values. The logarithmic transformation controls right-skew and ensures that the outlier detection is not dominated by a few very large buildings while preserving the relative ordering of typical cases.</p>
+</section>
+<section id="energy-consumption-w2_s1" class="level2">
+<h2 class="anchored" data-anchor-id="energy-consumption-w2_s1">Energy consumption (<code>W2_S1</code>)</h2>
+<p>This diagnostic applies to all energy consumption variables (those with the <code>cons_</code> prefix). Each variable’s score combines three checks: missing values (penalty 1), negative readings (penalty 2), and outliers identified using Tukey’s fences on <span class="math inline">\(\log_{10}(x)\)</span>, where <em>x</em> is the consumption divided by the heated floor area (<code>SupUtileRisc</code>) and the fences are computed within each of the nine system groups. Moderate and extreme outliers are assigned penalties of 1 and 2. Scores are summed across all variables to obtain the composite indicator <code>W2_S1</code>. Zero values are treated as valid, reflecting legitimate measurement scenarios, and are excluded from the logarithmic transformation. The transformation mitigates right skew and prevents extreme consumptions from dominating the analysis. Consumption is expressed per square meter, like the energy performance indices of the certificate. A missing value receives no penalty when heating or domestic hot water is simulated and the certificate was submitted on or after 12 May 2021 (CENED+2 version 1.1.12): in these certificates the software leaves some consumption items empty, and the case is recorded by the check <code>W20_S2</code> (Section 4). All the 19,133 certificates with at least one empty consumption item fall into this case. The data that the software calculates for a simulated service are not compared with the fences and receive no penalty, even when the item is missing: natural gas when heating or domestic hot water is simulated, and grid electricity when cooling is simulated (see <em>Simulated services</em>). The check flags 41,499 certificates.</p>
+</section>
+<section id="surfaces-and-volumes-w3_s1" class="level2">
+<h2 class="anchored" data-anchor-id="surfaces-and-volumes-w3_s1">Surfaces and volumes (<code>W3_S1</code>)</h2>
+<p>The check is organized by fact rather than by variable, so that the same error is not counted several times (for example, in the heated and in the cooled part of the building). Five facts are checked, each with its own signal:</p>
+<ul>
+<li><p>size: the heated useful floor area, compared within the type of certified object. Single units, and groups with at most one unit, receive 1 point above 240 m² and 2 points above 393 m²; whole buildings with at most four units receive 1 point above 393 m² and 2 points above 542 m²; whole buildings with five or more units and groups of several units are not checked. The thresholds are 80% of the average gross floor area of the dwellings in the cadastral categories A/1, A/8 and A/9 (302, 491 and 678 m²; Agenzia delle Entrate, Statistiche catastali 2023, Table 9), with the first one set at 240 m², the useful floor area above which a dwelling is classified as luxury (DM 2 August 1969, n.&nbsp;1072, art. 6);</p></li>
+<li><p>height: gross volume divided by useful floor area. On the low side, 1 point below 2.40 m and 2 points below 1.50 m: 2.40 m is the minimum internal height of corridors, bathrooms and storage rooms, against 2.70 m for the other rooms of a dwelling (DM 5 July 1975 of the Ministry of Health, art. 1), and the weighted average height required to make an attic habitable in Lombardy, where the parts of the attic lower than 1.50 m are not counted (Regional Law 12/2005, art. 63, paragraph 6). On the high side, Tukey’s fences on log10 within the construction periods of the CENED+2 software, or on the whole archive when the period is missing. The cooled part, when it differs from the heated part by more than 1% in floor area or volume, is checked with the same limits, and the certificate takes the higher of the two scores;</p></li>
+<li><p>surface-to-volume ratio S/V: Tukey’s fences on log10 on the whole archive, and 1 point when S/V is 0. As an alternative, the code offers the fixed range 0.2–1.5 adopted by the Valle d’Aosta Region (Provvedimento dirigenziale 5302 of 12 October 2017);</p></li>
+<li><p>A<sub>sol</sub>, the equivalent summer solar area per unit of useful floor area: 1 point below 0.002 or above 0.12, 2 points below 0.0011 or above 0.541, and 1 point when A<sub>sol</sub> is 0. The 1-point thresholds were indicated by the energy assessor; the 2-point thresholds are the 3-IQR limits on the whole archive;</p></li>
+<li><p>cooled share: cooled floor area divided by heated floor area, with Tukey’s fences on log10 on both sides, computed among the partially cooled certificates (share below 0.99). Without a cooled floor area there is no cooling and no signal.</p></li>
+</ul>
+<p>In all facts, a missing value receives 1 point and a negative value 2 points. The dispersing surface enters the check through S/V; the cooled floor area and volume have no signals of their own. The check flags 85,177 certificates.</p>
+</section>
+<section id="energy-performance-indices-and-exported-energy-w4_s1" class="level2">
+<h2 class="anchored" data-anchor-id="energy-performance-indices-and-exported-energy-w4_s1">Energy performance indices and exported energy (<code>W4_S1</code>)</h2>
+<p>This diagnostic includes all variables representing non-renewable global performance indices achievable after recommended interventions, renewable energy performance indices by service, and non-renewable energy performance indices by service. Each variable is checked for negative values (penalty 2) and outliers on <span class="math inline">\(\log_{10}(x)\)</span> within each of the nine system groups, with moderate and extreme cases penalized by 1 and 2. The total indicator <code>W4_S1</code> is obtained by summing all per-variable penalties. The logarithmic transformation stabilizes variance and prevents very large values from distorting the results. Computing the fences within the system groups prevents certificates with heat pumps or photovoltaic systems, whose indices are low, from falling outside limits determined by an archive that consists mainly of boilers.</p>
+<p><code>W4_S1</code> is divided into ten checks, one for each service and one for each part of the certificate that is not a service. The letters identify the same service in the families <code>W4</code>, <code>W5</code> and <code>W8</code>: <code>W4a_S1</code> heating, <code>W4b_S1</code> domestic hot water, <code>W4c_S1</code> cooling, <code>W4d_S1</code> ventilation, <code>W4e_S1</code> lighting, <code>W4f_S1</code> transport of people or goods; <code>W4h_S1</code> global indices, <code>W4i_S1</code> exported energy, <code>W4j_S1</code> indices achievable with the recommended interventions, <code>W4k_S1</code> indices of the comparable new building (field <code>y</code>). The indices of combined systems and of renewable production, which are always empty, are not checked. The data of simulated services are excluded (see <em>Simulated services</em>).</p>
+<p>Each fact gives a single signal. The following signals are not counted: the global index flagged in the same direction as the index of a service, because the global index is the sum of the services; the renewable index of a service equal to 24.1% of the non-renewable one, when both are flagged in the same direction, because 0.241 is the ratio between the renewable and non-renewable primary energy factors of grid electricity, 0.47 / 1.95 (DM 26/06/2015, minimum requirements, Annex 1, Table 1); an index equal to a consumption already flagged by <code>W2_S1</code> in the same direction; and the index of the whole set of interventions, which repeats intervention 7, when intervention 7 is flagged in the same direction.</p>
+<p><code>W4a_S1</code> also flags a useful thermal energy demand for heating, EP<sub>H,nd</sub>, above 1,500 kWh/m² (1 point): for the energy assessor, such a value indicates a completely wrong certificate.</p>
+<p><code>W4b_S1</code> has two rules of its own, with Tukey’s fences computed within the corresponding configuration. The first concerns high auxiliary energy: in combustion generators for domestic hot water with a fossil carrier and no renewable source (solar thermal, photovoltaic, heat pump or biomass), the renewable index of domestic hot water comes only from the electricity of the auxiliaries and is checked on the high side; the signal is not counted when the efficiency of domestic hot water is flagged as low by <code>W5b_S1</code>, or is below 0.10 in a boiler, nor for the code 0.51 of the software (see <code>W5_S1</code>). The second concerns the contribution of solar thermal, that is, the renewable index of domestic hot water divided by the standard demand for domestic hot water (DDUO 2456/2017, Annex H, §5.2 and §5.2.1), checked on both sides in single units and in buildings with one unit; a zero contribution receives 1 point only when a solar thermal consumption is reported, because without consumption the zero is flagged by <code>W7_S2</code>. The non-renewable index of domestic hot water has no check of its own, since the efficiency of domestic hot water is checked by <code>W5b_S1</code>.</p>
+<p>The ten checks flag 84,677 certificates together.</p>
+</section>
+<section id="consistency-between-energy-performance-and-consumption-w4l_s1" class="level2">
+<h2 class="anchored" data-anchor-id="consistency-between-energy-performance-and-consumption-w4l_s1">Consistency between energy performance and consumption (<code>W4l_S1</code>)</h2>
+<p>The non-renewable global energy performance index is the sum of the consumption of each carrier multiplied by its non-renewable primary energy factor (DM 26/06/2015, minimum requirements, Annex 1, Table 1), divided by the heated floor area. This check verifies that the index and the consumption are consistent with each other, not the value of the index, which is checked by <code>W4h_S1</code>. For carriers with a fixed factor, the relative deviation |EP / expected EP − 1| is checked on the high side with Tukey’s fences on log10, within the nine system groups. For district heating, alone or with grid electricity only, the factor of the table is assumed only when the supplier does not declare a value certified by a third party (ibid., note 4): the factor is therefore derived from the data and checked on both sides, and a factor of 0 or less receives 2 points.</p>
+<p>No penalty is given for deviations below 0.1%, which can result from the rounding of the data, or to certificates already flagged by <code>W7_S2</code>, where the fact is the same; no signal is computed with simulated systems, with other carriers (coal, gaseous biomass, district cooling, district heating combined with fuels) or with missing or zero floor area or index. The check applies to the certificates submitted from 17 October 2016 (CENED+2 version 1.1.6). Before that version, the index and the consumption are inconsistent in 4.5–8.0% of the certificates submitted each month, from November 2015 to September 2016, against about 0.1% from November 2016; these earlier cases are recorded by <code>W24_S2</code> (Section 4). The check flags 872 certificates (0.08%).</p>
+</section>
+<section id="seasonal-average-system-efficiency-w5_s1" class="level2">
+<h2 class="anchored" data-anchor-id="seasonal-average-system-efficiency-w5_s1">Seasonal average system efficiency (<code>W5_S1</code>)</h2>
+<p>All efficiency variables (those with the <code>eff_</code> prefix) are tested for negative values (penalty 2) and outliers on <span class="math inline">\(\log_{10}(x)\)</span> within each of the nine system groups, which are penalized by 1 or 2 according to their severity. Zero values are considered valid and excluded from the transformation. Aggregating per-variable penalties yields <code>W5_S1</code>, where higher scores indicate the presence of implausible or extreme efficiency values. The value 999.99 is not treated as a measurement when the non-renewable primary energy of the same service is 0 and the certificate was submitted on or after 15 October 2019 (CENED+2 version 1.1.11): it is excluded from the computation of the fences and receives no penalty, and the certificate is recorded by the check <code>W21_S2</code> (Section 4). In the data, the efficiency corresponds to the ratio between the useful energy demand and the non-renewable primary energy of the service (for heating, the two coincide within 5% in 99.9% of the certificates). When the non-renewable energy is 0, the file reports 999.99 from version 1.1.11 onwards (30,875 values for cooling, 1,297 for domestic hot water and 476 for heating), whereas before that version the same case almost always had an efficiency of 0. The 15 values above one million also correspond to a non-renewable energy of 0, but they are not a fixed value and are treated as ordinary values.</p>
+<p><code>W5_S1</code> is divided into three checks, one for each service: <code>W5a_S1</code> heating, <code>W5b_S1</code> domestic hot water and <code>W5c_S1</code> cooling. The other seven efficiency variables are not checked, because they are always empty or almost always zero. The fences are computed within the nine system groups; the value 999.99 (<code>W21_S2</code>), the efficiencies of simulated services and, for domestic hot water, the code 0.51 are excluded from the fences and receive no penalty. The code 0.51 is written by the software, from version 1.1.3 (5 April 2016), for electric domestic hot water without losses when the field of the generator is empty: the efficiency is 1 / 1.95 and the renewable share of the index is 0.47 / 2.42, the values that follow from the primary energy factors of grid electricity. The following rules depend on the generator:</p>
+<ul>
+<li><p>heating with a combustion generator as first generator and no district heating: on the low side, 1 point below 0.36 instead of the fence. The value 0.83 × 0.80 × 0.866 × 0.65 / 1.05 = 0.36 is obtained from the efficiencies of the subsystems in DDUO 2456/2017, Annex H (Tables 8.II, 8.VIII and 11.VI; 0.80 for control is an estimate from Table 8.IV), and from the primary energy factor of natural gas;</p></li>
+<li><p>domestic hot water with a combustion generator: on the low side, 1 point below 0.07 instead of the fence, a limit agreed with the energy assessor;</p></li>
+<li><p>heating and domestic hot water, high side: combustion generators receive 1 point above 1 only when the renewable index of the service is below 5% of the non-renewable one, since the highest precalculated efficiency of gas generators is 104% (DDUO 2456/2017, Annex H, Table 11.IX), about 0.99 with the factor of natural gas; district heating has no high-side signal, because its factors are certified by the operator (DDUO 2456/2017, points 6.3–6.6); the other systems have the fence, but no high-side signal where the renewable index is at least equal to the non-renewable one;</p></li>
+<li><p>cooling: fences on both sides.</p></li>
+</ul>
+<p>The three checks flag 36,656 certificates together.</p>
+</section>
+<section id="installation-year-vs.-construction-year-w6_s1" class="level2">
+<h2 class="anchored" data-anchor-id="installation-year-vs.-construction-year-w6_s1">Installation year vs.&nbsp;construction year (<code>W6_S1</code>)</h2>
+<p>This diagnostic checks the temporal consistency between each system’s installation year (heating, cooling, domestic hot water, etc.) and the building’s construction year. For each system, a lower admissible bound is derived from the construction-year class, and installations preceding it are flagged (penalty 1). Missing values are not penalized. The check assigns one point per certificate, because installation years compared with the same construction year are a single fact. A signal does not necessarily indicate an error: the construction year can be that of a renovation carried out after the installation of the generator, since the regional guide to the EPC self-check tool asks for the construction period that best characterizes the building from a technical point of view (Aria S.p.A., 2023, §2.1), and the CENED+2 user manual allows a period instead of the precise year when the latter is not known (Module C, p.&nbsp;21). The check flags 6,297 certificates.</p>
+</section>
+<section id="construction-year-w7_s1" class="level2">
+<h2 class="anchored" data-anchor-id="construction-year-w7_s1">Construction year (<code>W7_S1</code>)</h2>
+<p>The plausibility of the raw construction-year variable (<code>anno_costruzione</code>) is verified independently of its cleaned categorical counterpart (<code>AnnoCostruzione</code>). Values earlier than 1400 or later than 2025 are considered implausible and receive a penalty of 1, while all other numeric entries are left unpenalized. The resulting indicator, <code>W7_S1</code>, captures unrealistic or temporally inconsistent construction years within the dataset.</p>
+</section>
+<section id="nominal-power-of-the-generators-w8a_s1w8g_s1" class="level2">
+<h2 class="anchored" data-anchor-id="nominal-power-of-the-generators-w8a_s1w8g_s1">Nominal power of the generators (<code>W8a_S1–W8g_S1</code>)</h2>
+<p>These checks compare the nominal power of the generators with the floor area that they serve (the cooled floor area for cooling, the heated floor area otherwise), in kW/m², with one check for each service: <code>W8a_S1</code> heating, <code>W8b_S1</code> domestic hot water, <code>W8c_S1</code> cooling, <code>W8d_S1</code> mechanical ventilation and <code>W8g_S1</code> renewable production. The generators are taken from the seven system fields of the certificate. Simulated generators are excluded, while the real generator of an undersized heating system is kept; the same generator declared twice in the same service is summed, and the same generator (type and power) declared in two services is counted once, in the first service. Outliers are identified with Tukey’s fences on log10 of kW/m² within strata defined by system group and generator type; when a stratum has fewer than 1,000 values, the groups are pooled for that type.</p>
+<p>In whole buildings and groups of units, all generators are compared. In single units, the comparison includes the generators up to 35 kW, electric water heaters and Joule-effect generators also above 35 kW (where the power is often written in watts instead of kW), and photovoltaic systems: 35 kW is usually the largest power installed in a flat, according to the energy assessor. Photovoltaic systems are compared like the other generators because, when a system also serves units not included in the calculation, its peak power is entered pro rata to the gross heated volume of the unit (CENED+2 user manual, Module E, §E|11.1); in units with a central thermal generator, they form strata of their own. Electric water heaters up to 35 kW have fixed limits: 1 point below 0.80 kW, a value to be flagged according to the energy assessor, or above 3.3 kW, the power of a domestic electricity meter (ARERA). A missing or zero power receives 1 point for each generator, and a declared mechanical ventilation with missing or zero power receives 1 point (Module E, §E|8.1). For the boilers of autonomous systems, the code also offers the thresholds of the Lombardy Region, 1 point below 0.05 or above 1 kW/m² (DDUO 3254/2019, risk factor C), instead of the fences.</p>
+<p>For photovoltaic systems, the peak power is not mandatory for energy certification (Module E, pp.&nbsp;E|89–E|90), but the field behaves as the peak power: where it is positive, the production (self-consumption plus exported energy) has a median of 1,016 kWh per kW per year, and lies between 906 and 1,099 in 80% of the certificates. The power is zero or missing in only 124 of the 85,135 certificates with a photovoltaic system, 104 of which were submitted before 15 January 2016 (version 1.1.0), when no photovoltaic system has a power; these values are treated as anomalies. The consistency between the number of units declared by a single unit and a heating or domestic hot water generator above 35 kW (113,906 certificates) receives no penalty here and is part of the recurrence <code>W30_S2</code> (Section 4). The five checks flag 11,973, 26,330, 8,165, 6,086 and 3,199 certificates, respectively.</p>
+</section>
+<section id="co2-emissions-w9_s1" class="level2">
+<h2 class="anchored" data-anchor-id="co2-emissions-w9_s1">CO2 emissions (<code>W9_S1</code>)</h2>
+<p>This check examines the CO<sub>2</sub> emissions per square meter with Tukey’s fences on log10 within the nine system groups. Each fact gives a single signal: there is no penalty when the emissions are the same number as a consumption already flagged by <code>W2_S1</code> in the same direction (natural gas consumption per square meter × 1.986; grid electricity consumption per square meter × 0.4332), or as an index already counted in the <code>W4</code> family. There is no signal on the low side when biomass is present, because the emission factor of biomass is zero. The factors are those of DDUO 18546/2019, Annex H, Annex 2, Table III: 0 for biomass, 0.4332 for electricity and 0.1998 kg CO<sub>2</sub>eq/kWh for natural gas; 1.986 is 0.1998 multiplied by the energy of one cubic meter of natural gas used by the software, 9.94 kWh. Emissions are a global value and are checked also when a service is simulated. The check flags 5,140 certificates (0.46%).</p>
+</section>
+<section id="periodic-thermal-transmittance-equal-to-zero-w10_s1" class="level2">
+<h2 class="anchored" data-anchor-id="periodic-thermal-transmittance-equal-to-zero-w10_s1">Periodic thermal transmittance equal to zero (<code>W10_S1</code>)</h2>
+<p>In this check, a periodic thermal transmittance Y<sub>IE</sub> equal to zero is an omitted value and receives 1 point in the certificates submitted from 15 January 2016, the date of CENED+2 version 1.1.0, which made final the section on nearly zero-energy buildings where Y<sub>IE</sub> is entered; a beta version of the section had been released with version 1.0.10, on 23 December 2015 (release notes of the two versions). In the certificates submitted in 2015, before version 1.1.0, Y<sub>IE</sub> is zero in 51.9% of the cases; these zeros are recorded by the check <code>W23_S2</code> among the values written by the software (Section 4). A zero value is different from a low value, which is checked by <code>W10_S2</code>: the energy assessor considers it a serious error. The check flags 70,026 certificates (6.28%).</p>
+<p><strong>Figure 1.</strong> Distribution of the total number of univariate inconsistencies (<code>Wtot_S1</code>) obtained by summing the seven diagnostic indicators (<code>W1_S1–W7_S1</code>). Bars represent the percentage of Energy Performance Certificates exhibiting zero, one, or multiple anomalies across the univariate checks.</p>
+<p><img src="figures/figure-1.png" class="img-fluid" alt="Figure 1" width="680"></p>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/alessio-pirola\.github\.io\/RADAR\/epc\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./02-epc-data-cleaning-and-processing.html" class="pagination-link" aria-label="2. EPC Data Cleaning and Processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">2. EPC Data Cleaning and Processing</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./04-bivariate-diagnostics.html" class="pagination-link" aria-label="4. Bivariate diagnostics">
+        <span class="nav-page-text">4. Bivariate diagnostics</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>RADAR · BODaI-Lab, University of Brescia</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
