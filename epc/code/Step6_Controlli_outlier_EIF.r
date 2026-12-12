@@ -4,7 +4,7 @@
 # EPCs with missing values in the numerical variables (consumption items
 # left empty by the software when heating is absent or simulated) are not
 # used to train the forest and are not scored, as in the autoencoder of
-# Step 7 (W3_S4 missing, counted as 0 by Step 8); step4_eif_frame() in
+# Step 7 (W1_S4 missing, counted as 0 by Step 8); step4_eif_frame() in
 # Additional_Functions.r. Option sw_code_ml (Additional_Functions.r) for
 # the code 999.99 in the input; with "missing" these EPCs are excluded as
 # well (section 3).
@@ -151,11 +151,11 @@ score_all[eif_input$rows] <- dts_score$anomaly_score
 
 # Add scores to original dataframe
 # - Map continuous scores into discrete categories (0–3) via fixed cut points.
-# - Store final categorical flag in W3_S4; keep numeric score ephemeral.
+# - Store final categorical flag in W1_S4; keep numeric score ephemeral.
 dts_warn <- dts_warn %>%
   mutate(anomscore = score_all, 
          ascore_cat = cut(anomscore, breaks=c(0, 0.35, 0.4, 0.45, +Inf), labels=c(0,1,2,3)),
-         W3_S4 = as.numeric(as.character(ascore_cat))) %>%
+         W1_S4 = as.numeric(as.character(ascore_cat))) %>%
   select(-anomscore, -ascore_cat) %>%
   as.data.frame()
 
@@ -174,9 +174,9 @@ fwrite(x = dts_warn, file = output_file_csv, sep = ",", showProgress = TRUE, com
 
 
 # library(DescTools)
-# table(dts_warn$W3_S4)                       # Examine distribution of categories
-# SpearmanRho(dts_warn$W1_S4, dts_warn$W3_S4, conf.level = 0.95)  # Agreement with prior rule
-# cor.test(dts_warn$W1_S4, dts_warn$W3_S4)    # Sensitivity analysis (rank vs. Pearson)
+# table(dts_warn$W1_S4)                       # Examine distribution of categories
+# SpearmanRho(dts_warn$W6_S3, dts_warn$W1_S4, conf.level = 0.95)  # Agreement with prior rule
+# cor.test(dts_warn$W6_S3, dts_warn$W1_S4)    # Sensitivity analysis (rank vs. Pearson)
 
 
 
@@ -205,7 +205,7 @@ setwd(this.dir())
 input_file_rdata <- "./Data/Step6_ML_outlier_detection.Rdata"
 load(file = input_file_rdata)
 
-(tbl <- table(dts_warn$W3_S4))
+(tbl <- table(dts_warn$W1_S4))
 prop.table(tbl)*1000
 
 
@@ -241,5 +241,5 @@ plot(p1)
 dev.off()
 
 # Quick diagnostics
-table(dts_warn$W3_S4)
-prop.table(table(dts_warn$W3_S4))
+table(dts_warn$W1_S4)
+prop.table(table(dts_warn$W1_S4))

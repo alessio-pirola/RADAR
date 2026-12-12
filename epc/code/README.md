@@ -13,16 +13,23 @@ The code assigns to each certificate the penalties of the checks and the overall
 | `Step2_Univariate_Diagnostics.r` | Univariate checks (`W*_S1`) |
 | `Step3_Bivariate_Diagnostics.r` | Cross-variable checks (`W*_S2`) |
 | `Step4_Controlli_Modelli_Regressione.r` | Regression-based checks (`W1_S3`–`W5_S3`) |
-| `Step5_Controlli_con_xgboost.r` | XGBoost checks (`W1_S4`, `W2_S4`) |
-| `Step6_Controlli_outlier_EIF.r` | Extended Isolation Forest (`W3_S4`) |
-| `Step7_Controlli_outlier_autoencoder.r` | Autoencoder (`W4_S4`) |
+| `Step5_Controlli_con_xgboost.r` | XGBoost checks (`W6_S3`, `W7_S3`) |
+| `Step6_Controlli_outlier_EIF.r` | Extended Isolation Forest (`W1_S4`) |
+| `Step7_Controlli_outlier_autoencoder.r` | Autoencoder (`W2_S4`) |
 | `Step8_Dati_finali.r` | Step scores, overall score `Wtot` and final dataset |
 | `Data/` | Input file and datasets written by the steps (no data are included) |
 | `Figures/` | Figures written by Steps 3 and 5–8 |
 | `Docs/` | Table written by Step 4 |
 | `Models/` | Models saved by Steps 6 and 7 |
 
-In the step scores computed by Step 8, the two XGBoost checks (`W1_S4`, `W2_S4`) are counted in Step 3 together with the regressions, and Step 4 includes the Extended Isolation Forest and the autoencoder (`W3_S4`, `W4_S4`).
+In the step scores computed by Step 8, the two XGBoost checks (`W6_S3`, `W7_S3`) are counted in Step 3 together with the regressions, and Step 4 includes the Extended Isolation Forest and the autoencoder (`W1_S4`, `W2_S4`). The technical guide uses the same codes; the dashboard uses earlier codes for these four checks:
+
+| Check | Code in this code and in the technical guide | Code in the dashboard |
+|---|---|---|
+| XGBoost 1 | `W6_S3` | `W1_S4` |
+| XGBoost 2 | `W7_S3` | `W2_S4` |
+| Extended Isolation Forest | `W1_S4` | `W3_S4` |
+| Autoencoder | `W2_S4` | `W4_S4` |
 
 ## Requirements
 

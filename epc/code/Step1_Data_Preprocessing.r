@@ -237,7 +237,7 @@ for (k in 1:7) {
 # (fastDummies::dummy_cols()):
 # - Step 5 keeps one column per level; with the same seed, each XGBoost
 #   tree uses the columns in the same random positions (colsample_bytree),
-#   so another order of the levels changes W1_S4 and W2_S4;
+#   so another order of the levels changes W6_S3 and W7_S3;
 # - Step 7 drops the first level, used as reference
 #   (remove_first_dummy = TRUE).
 # ---------------------------------------------------------------------

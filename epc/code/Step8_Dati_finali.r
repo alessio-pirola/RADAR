@@ -1,8 +1,8 @@
 # =====================================================================
 # Final dataset (Step 8): step scores Wtot_S1-Wtot_S4, overall score
-# Wtot and other aggregates. The two XGBoost models (W1_S4, W2_S4) are
-# counted in Step 3; Step 4 includes only EIF (W3_S4) and the
-# autoencoder (W4_S4).
+# Wtot and other aggregates. The two XGBoost models (W6_S3, W7_S3) are
+# counted in Step 3; Step 4 includes only EIF (W1_S4) and the
+# autoencoder (W2_S4).
 # =====================================================================
 rm(list = ls())
 graphics.off()
@@ -44,11 +44,10 @@ if (file.exists(input_file_fst)) {
 
 # ---------------------------------------------------------------------
 # Step aggregates
-# The two XGBoost models of Step 5 (W1_S4, W2_S4) are regression-based
+# The two XGBoost models of Step 5 (W6_S3, W7_S3) are regression-based
 # reference models and are counted in Step 3, with the five regressions;
-# Step 4 counts only EIF (W3_S4) and autoencoder (W4_S4). The column
-# names keep the suffix _S4. Missing values (EPCs not scored by the EIF
-# or by the autoencoder) count as 0.
+# Step 4 counts only EIF (W1_S4) and autoencoder (W2_S4). Missing values
+# (EPCs not scored by the EIF or by the autoencoder) count as 0.
 # ---------------------------------------------------------------------
 # Working copy for downstream diagnostics and warnings
 # - Keep original 'dts' intact; mutate 'dts_warn' with scores/flags only.
@@ -62,8 +61,8 @@ s1_stat <- function(x) rowSums(select(x, matches("^W[0-9]+[a-z]?_S1$"), -W6_S1, 
 dts_warn <- dts %>%
             mutate(Wtot_S1 = rowSums(select(., matches("^W[0-9]+[a-z]?_S1$")), na.rm = TRUE)) %>%
             mutate(Wtot_S2 = rowSums(select(., matches("^W[0-9]+_S2$"), -W30_S2, -W31_S2), na.rm = TRUE)) %>%
-            mutate(Wtot_S3 = rowSums(select(., matches("^W[0-9]+_S3$"), W1_S4, W2_S4), na.rm = TRUE)) %>%
-            mutate(Wtot_S4 = rowSums(select(., W3_S4, W4_S4), na.rm = TRUE)) %>%
+            mutate(Wtot_S3 = rowSums(select(., matches("^W[0-9]+_S3$")), na.rm = TRUE)) %>%
+            mutate(Wtot_S4 = rowSums(select(., W1_S4, W2_S4), na.rm = TRUE)) %>%
             mutate(Wtot_Uni   = s1_stat(.) + W7_S1 + W10_S1) %>%
             mutate(Wtot_Multi = W6_S1 + Wtot_S2 + Wtot_S3 + Wtot_S4) %>%
             mutate(Wtot_Deduc = W6_S1 + W7_S1 + W10_S1 + Wtot_S2) %>%

@@ -82,7 +82,7 @@ sel_vars <- c(
 # in 3a (3b starts from the encoded xgb_data1). Without select_columns,
 # dummy_cols() encodes every character or factor column it receives, and
 # the data of 3a also contain cod_ape, the key that section 8 uses to join
-# W1_S4 and W2_S4 back to dts_warn: dummy_cols() would turn cod_ape, when
+# W6_S3 and W7_S3 back to dts_warn: dummy_cols() would turn cod_ape, when
 # it is character, into one column per EPC and remove it. With
 # select_columns the encoding does not depend on the type of cod_ape.
 # Factors are encoded in the order of their levels, one column per level
@@ -365,15 +365,15 @@ xgb_data2 <- xgb_data2 %>%
 dts_warn <- dts_warn %>%
   dplyr::left_join(xgb_data1 %>% dplyr::select(cod_ape, tmp_warn1), by = "cod_ape") %>%
   dplyr::left_join(xgb_data2 %>% dplyr::select(cod_ape, tmp_warn2), by = "cod_ape") %>%
-  dplyr::mutate(W1_S4 = ifelse(is.na(tmp_warn1), 0, tmp_warn1),
-                W2_S4 = ifelse(is.na(tmp_warn2), 0, tmp_warn2)
+  dplyr::mutate(W6_S3 = ifelse(is.na(tmp_warn1), 0, tmp_warn1),
+                W7_S3 = ifelse(is.na(tmp_warn2), 0, tmp_warn2)
   ) %>%
   dplyr::select(-tmp_warn1, -tmp_warn2)
 
 # Optional sanity checks
-# table(dts_warn$W1_S4, dts_warn$W2_S4)
-# prop.table(table(dts_warn$W1_S4))
-# prop.table(table(dts_warn$W2_S4))
+# table(dts_warn$W6_S3, dts_warn$W7_S3)
+# prop.table(table(dts_warn$W6_S3))
+# prop.table(table(dts_warn$W7_S3))
 
 # =====================================================================
 # 9. Export
@@ -387,7 +387,7 @@ fwrite(x = dts_warn, file = output_file_csv, sep = ",", showProgress = TRUE, com
 
 
 # library(DescTools)
-# SpearmanRho(dts_warn$W1_S4, dts_warn$W2_S4, conf.level = 0.95)
-# cor.test(dts_warn$W1_S4, dts_warn$W2_S4)
+# SpearmanRho(dts_warn$W6_S3, dts_warn$W7_S3, conf.level = 0.95)
+# cor.test(dts_warn$W6_S3, dts_warn$W7_S3)
 
 

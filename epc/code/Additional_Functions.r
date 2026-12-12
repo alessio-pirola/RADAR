@@ -601,7 +601,7 @@ step2_warn_sw_reason_false <- function(data, ...) {
 #            - "number" : the code enters the models as a number;
 #            - "missing": the code is treated as missing. XGBoost handles
 #                         missing values; EIF and autoencoder do not score
-#                         the EPCs with missing values (W3_S4 and W4_S4
+#                         the EPCs with missing values (W1_S4 and W2_S4
 #                         missing, counted as 0 by Step 8);
 #            - "zero"   : the code is replaced by 0, the value almost always
 #                         found in the same case before CENED+2 version
@@ -627,7 +627,7 @@ sw_code_ml_input <- function(data, vars, choice = sw_code_ml) {
 
 
 # #####################################################################
-# EXTENDED ISOLATION FOREST (W3_S4), MISSING VALUES
+# EXTENDED ISOLATION FOREST (W1_S4), MISSING VALUES
 # When heating is absent or simulated the software can leave the
 # consumption items empty; the EIF then gives the same score to all
 # these incomplete rows.
@@ -636,7 +636,7 @@ sw_code_ml_input <- function(data, vars, choice = sw_code_ml) {
 # ==============================================================
 # Function: step4_eif_frame()
 # Purpose : Prepare the EIF input of Step 6: the EPCs with exclude = TRUE
-#           are not used to train the forest and are not scored (W3_S4
+#           are not used to train the forest and are not scored (W1_S4
 #           missing, counted as 0 by the sums of Step 8).
 # Notes   : exclude = EPCs with missing values in the numerical variables,
 #           the same EPCs that the autoencoder (Step 7) drops with

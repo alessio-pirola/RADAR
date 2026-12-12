@@ -76,7 +76,7 @@ cat_vars <- c(
 # - Select only the variables required by the model; keep a key ('cod_ape') for merging.
 # Input of the autoencoder. The option sw_code_ml (Additional_Functions.r)
 # decides how the code 999.99 of sw_code_eff() enters: as a number, as a
-# missing value (na.omit() below then drops these EPCs; W4_S4 missing,
+# missing value (na.omit() below then drops these EPCs; W2_S4 missing,
 # counted as 0 by Step 8) or as 0.
 dts_model <- sw_code_ml_input(dts_warn, num_vars)
 dts_autoenc_base <- dts_model %>%
@@ -190,20 +190,20 @@ dts_warn <- dts_warn %>%
   left_join(sub_autoenc, by = "cod_ape") %>%
   mutate(
     # Map continuous scores into discrete categories (0–3) via fixed cut points.
-    W4_S4 = cut(
+    W2_S4 = cut(
       autoenc_score,
       breaks = c(0, 10, 13, 16, +Inf),
       labels = c(0, 1, 2, 3),
       right = TRUE, include.lowest = TRUE
     ),
-    W4_S4 = as.numeric(as.character(W4_S4))
+    W2_S4 = as.numeric(as.character(W2_S4))
   ) %>%
   select(-autoenc_score) %>%
   as.data.frame()
 
 # Optional checks
-table(dts_warn$W4_S4)
-# table(dts_warn$W4_S4, dts_warn$W3_S4)  # Agreement with EIF if available
+table(dts_warn$W2_S4)
+# table(dts_warn$W2_S4, dts_warn$W1_S4)  # Agreement with EIF if available
 
 # ---------------------------------------------------------------------
 # 8. Export
@@ -275,5 +275,5 @@ plot(p1)
 dev.off()
 
 # Quick diagnostics
-table(dts_warn$W4_S4)
-prop.table(table(dts_warn$W4_S4))
+table(dts_warn$W2_S4)
+prop.table(table(dts_warn$W2_S4))

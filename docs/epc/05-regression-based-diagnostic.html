@@ -215,8 +215,8 @@ window.Quarto = {
   <li><a href="#gas_n_ele_gas_n_n-subgroup-w3_s3" id="toc-gas_n_ele_gas_n_n-subgroup-w3_s3" class="nav-link" data-scroll-target="#gas_n_ele_gas_n_n-subgroup-w3_s3"><code>GAS_N_ELE_GAS_N_N</code> subgroup (<code>W3_S3</code>)</a></li>
   <li><a href="#gas_n_n_ele_n_n-subgroup-w4_s3" id="toc-gas_n_n_ele_n_n-subgroup-w4_s3" class="nav-link" data-scroll-target="#gas_n_n_ele_n_n-subgroup-w4_s3"><code>GAS_N_N_ELE_N_N</code> subgroup (<code>W4_S3</code>)</a></li>
   <li><a href="#gas_n_n_gas_sol_n-subgroup-w5_s3" id="toc-gas_n_n_gas_sol_n-subgroup-w5_s3" class="nav-link" data-scroll-target="#gas_n_n_gas_sol_n-subgroup-w5_s3"><code>GAS_N_N_GAS_SOL_N</code> subgroup (<code>W5_S3</code>)</a></li>
-  <li><a href="#xgboost1-w1_s4" id="toc-xgboost1-w1_s4" class="nav-link" data-scroll-target="#xgboost1-w1_s4">5.1 XGBoost1 (<code>W1_S4</code>)</a></li>
-  <li><a href="#xgboost2-w2_s4" id="toc-xgboost2-w2_s4" class="nav-link" data-scroll-target="#xgboost2-w2_s4">5.2 XGBoost2 (<code>W2_S4</code>)</a></li>
+  <li><a href="#xgboost1-w6_s3" id="toc-xgboost1-w6_s3" class="nav-link" data-scroll-target="#xgboost1-w6_s3">5.1 XGBoost1 (<code>W6_S3</code>)</a></li>
+  <li><a href="#xgboost2-w7_s3" id="toc-xgboost2-w7_s3" class="nav-link" data-scroll-target="#xgboost2-w7_s3">5.2 XGBoost2 (<code>W7_S3</code>)</a></li>
   </ul>
 </nav>
     </div>
@@ -242,7 +242,7 @@ window.Quarto = {
 </header>
 
 
-<p>The third stage of the quality assessment focuses on regression-based diagnostics aimed at identifying records that substantially deviate from expected physical or statistical relationships. In this framework, multivariate regression models are estimated on large, homogeneous subsets of EPCs sharing the same configuration of energy vectors. These subsets ensure that model coefficients represent comparable technological and system contexts. The third stage also includes two XGBoost models, estimated on the whole dataset (<code>W1_S4</code> and <code>W2_S4</code>; Sections 5.1 and 5.2). The description that follows refers to the linear regression models (<code>W1_S3–W5_S3</code>).</p>
+<p>The third stage of the quality assessment focuses on regression-based diagnostics aimed at identifying records that substantially deviate from expected physical or statistical relationships. In this framework, multivariate regression models are estimated on large, homogeneous subsets of EPCs sharing the same configuration of energy vectors. These subsets ensure that model coefficients represent comparable technological and system contexts. The third stage also includes two XGBoost models, estimated on the whole dataset (<code>W6_S3</code> and <code>W7_S3</code>; Sections 5.1 and 5.2). The description that follows refers to the linear regression models (<code>W1_S3–W5_S3</code>).</p>
 <p>For each record, residuals and model-derived metrics are used to detect anomalous or implausible patterns. Observations showing significant deviations from the regression-predicted behaviour are classified as outliers and penalized in the overall EPC quality score.</p>
 <p>In the regression-based diagnostics stage, the chosen models act as implicit representations of the “normal” multivariate relationships among key EPC variables. In a sense, the regression serves to learn the typical conditional structure of the data: once a model is fit on a majority of certificates—within reasonably homogeneous subgroups delineated by energy-vector configuration—outlier detection is conducted by examining deviations (i.e.&nbsp;residuals or prediction errors) that diverge from the learned norm.</p>
 <p>This approach is analogous to unsupervised methods such as isolation forests or autoencoders, which learn a model of the “normal” data manifold and flag observations that lie far from it. For instance, Isolation Forest isolates instances by repeated random partitioning: anomalies are those that require fewer splits to isolate, because they tend to differ more from the bulk of the data. Autoencoders, similarly, learn a compressed representation of typical data; points that reconstruct poorly (i.e.&nbsp;yield large reconstruction error) are considered anomalous.</p>
@@ -493,7 +493,7 @@ window.Quarto = {
 <p>The fitted regression model yielded an R² of 0.982, indicating an excellent fit. Overall, 173 of 9,590 certificates (1.80%) were assigned a penalty of <code>W5_S3=1</code>, and 148 certificates (1.54%) a penalty of <code>W5_S3=2</code>.</p>
 <p>Regression-based diagnostics were applied to the largest and most homogeneous energy-vector subgroups, covering 858,077 certificates (77% of the entire dataset). In total, five regression models were estimated across nine subgroups defined by the combination of energy vectors used for space heating, cooling, domestic hot water production, and renewable systems. This represents a substantial portion of the dataset, ensuring broad applicability of the regression-based consistency checks.</p>
 <p>Overall, 5,192 certificates (0.6%) were assigned a penalty of 1, indicating moderate deviations from model-predicted values, and 4,256 certificates (0.5%) received a penalty of 2, corresponding to large deviations.</p>
-<p>The third stage also includes a complementary diagnostic approach based on machine learning. As in the regression-based controls described above, the objective is to learn/approximate the relationship between a dependent variable (in this case, the non-renewable global energy performance index, EPgl,nren) and a comprehensive set of building, system, and climatic variables. The two models are estimated on the whole dataset rather than within energy-vector subgroups. Their indicators keep the names <code>W1_S4</code> and <code>W2_S4</code>, but they are counted in the third stage: <code>Wtot_S3 = W1_S3 + … + W5_S3 + W1_S4 + W2_S4</code>.</p>
+<p>The third stage also includes a complementary diagnostic approach based on machine learning. As in the regression-based controls described above, the objective is to learn/approximate the relationship between a dependent variable (in this case, the non-renewable global energy performance index, EPgl,nren) and a comprehensive set of building, system, and climatic variables. The two models are estimated on the whole dataset rather than within energy-vector subgroups. Their indicators, <code>W6_S3</code> and <code>W7_S3</code>, are counted in the third stage: <code>Wtot_S3 = W1_S3 + … + W7_S3</code>.</p>
 <p>The learning algorithm adopted here is XGBoost, an ensemble method designed to capture complex, non-linear interactions among predictors (Chen and Guestrin, 2016). XGBoost is widely recognized as one of the most effective algorithms for structured datasets and frequently achieves state-of-the-art results in competitive machine-learning tasks (Shmuel, Glickman, and Lazebnik, 2025).</p>
 <p>When the algorithm succeeds in identifying strong and consistent relationships, i.e., when the model accurately predicts EPgl,nren for a large portion of certificates, the resulting pattern can be interpreted as representing the “normal” behavior of the population. Certificates that substantially deviate from this well-defined normality are flagged as anomalies and assigned a penalty according to the magnitude of their deviation. More specifically, for each certificate, the absolute percentage deviation is computed between the declared value of log₁₀(EPgl,nren) and the corresponding value predicted by the XGBoost model. Records showing prediction errors above predefined thresholds receive progressively higher penalty levels within the warning system.</p>
 <p>Two XGBoost predictive algorithms were trained:</p>
@@ -502,8 +502,8 @@ window.Quarto = {
 <li><p><em>XGBoost2</em>: the second using the same set excluding the two most influential variables identified in the first algorithm.</p></li>
 </ul>
 </section>
-<section id="xgboost1-w1_s4" class="level2">
-<h2 class="anchored" data-anchor-id="xgboost1-w1_s4">5.1 XGBoost1 (<code>W1_S4</code>)</h2>
+<section id="xgboost1-w6_s3" class="level2">
+<h2 class="anchored" data-anchor-id="xgboost1-w6_s3">5.1 XGBoost1 (<code>W6_S3</code>)</h2>
 <p>The predictive algorithm XGBoost1 was trained using the following set of potentially predictive variables:</p>
 <p>year of construction (<code>AnnoCostruzione</code>), heated floor area (<code>SupUtileRisc</code>), gross heated volume (<code>VolLordoRisc</code>), dispersing surface (<code>SupDisperd</code>), surface-to-volume ratio (<code>rapporto_sv</code>), heating energy performance index (<code>ep_h_nd</code>), climate zone (<code>zona_climatica</code>), certificate scope (<code>oggetto_attestato</code>), and CO₂ emissions (<code>emissioni_co2</code>), along with the characteristics of the main heating, auxiliary, and renewable systems (including system type, installation year, energy vector, and mean efficiency). This set of explanatory variables was partly defined following the criteria proposed by Buratti et al.&nbsp;(2014).</p>
 <p>In the input of the two XGBoost models, the value 999.99 recorded by <code>W21_S2</code> in the efficiency variables enters as 0 (Section 4).</p>
@@ -543,7 +543,7 @@ window.Quarto = {
 </ul>
 <p>This procedure enables the automatic attribution of a quality score to each certificate, highlighting cases that deviate substantially from the patterns learned from the broader, internally consistent dataset, and thereby improving the overall reliability assessment process.</p>
 <p>Figure 3 presents the estimated variable importance for all explanatory variables used in XGBoost1. It is immediately evident that the variables most strongly associated with the response variable EPgl,nren are CO₂ emissions and the heating energy performance index. Consequently, a second algorithm, XGBoost2, was developed by retraining the model after removing these two predictors from the input set.</p>
-<p>The distribution of the penalty levels assigned by the algorithm is shown below, providing an overview of how the certificates are classified according to their prediction errors. The penalties generated by XGBoost1 were stored in the variable <code>W1_S4</code> (Table 4).</p>
+<p>The distribution of the penalty levels assigned by the algorithm is shown below, providing an overview of how the certificates are classified according to their prediction errors. The penalties generated by XGBoost1 were stored in the variable <code>W6_S3</code> (Table 4).</p>
 <p><strong>Table 4.</strong> Count of penalties generated by XGBoost1</p>
 <table class="caption-top table">
 <thead>
@@ -564,8 +564,8 @@ window.Quarto = {
 </tbody>
 </table>
 </section>
-<section id="xgboost2-w2_s4" class="level2">
-<h2 class="anchored" data-anchor-id="xgboost2-w2_s4">5.2 XGBoost2 (<code>W2_S4</code>)</h2>
+<section id="xgboost2-w7_s3" class="level2">
+<h2 class="anchored" data-anchor-id="xgboost2-w7_s3">5.2 XGBoost2 (<code>W7_S3</code>)</h2>
 <p>The XGBoost2 algorithm was trained using the same set of explanatory variables adopted for XGBoost1, except for CO₂ emissions (<code>emissioni_co2</code>) and heating energy performance index (<code>ep_h_nd</code>), which were excluded from the predictor set.</p>
 <p>Its predictive performance is summarized in Table 5, and the importance of the remaining variables is shown in Figure 4.</p>
 <p><strong>Table 5.</strong> Error metrics (XGBoost2)</p>
@@ -601,7 +601,7 @@ window.Quarto = {
 <li><p>errors between 35% and 45% receive penalty level 2, and</p></li>
 <li><p>errors exceeding 45% receive penalty level 3.</p></li>
 </ul>
-<p>The penalties assigned by XGBoost2 were saved in the variable <code>W2_S4</code>. Their frequency distribution highlights how the certificates were classified according to the magnitude of their prediction errors (Table 6).</p>
+<p>The penalties assigned by XGBoost2 were saved in the variable <code>W7_S3</code>. Their frequency distribution highlights how the certificates were classified according to the magnitude of their prediction errors (Table 6).</p>
 <p><strong>Table 6.</strong> Count of penalties generated by XGBoost2</p>
 <table class="caption-top table">
 <thead>
@@ -621,13 +621,13 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>The low Spearman correlation observed between <code>W1_S4</code> and <code>W2_S4</code> (ρ = 0.036, 95% CI 0.034–0.037) suggests that XGBoost1 and XGBoost2 capture distinct types of anomalies, each associated with different patterns among the explanatory variables. This indicates that considering both algorithms was worthwhile, as they provide complementary and non-overlapping information.</p>
-<p>The contingency table of <code>W1_S4</code> and <code>W2_S4</code> (Table 7) highlights the degree of agreement between the penalty levels assigned to EPCs by XGBoost1 and XGBoost2.</p>
-<p><strong>Table 7.</strong> Cross-table of <code>W1_S4</code> and <code>W2_S4</code></p>
+<p>The low Spearman correlation observed between <code>W6_S3</code> and <code>W7_S3</code> (ρ = 0.036, 95% CI 0.034–0.037) suggests that XGBoost1 and XGBoost2 capture distinct types of anomalies, each associated with different patterns among the explanatory variables. This indicates that considering both algorithms was worthwhile, as they provide complementary and non-overlapping information.</p>
+<p>The contingency table of <code>W6_S3</code> and <code>W7_S3</code> (Table 7) highlights the degree of agreement between the penalty levels assigned to EPCs by XGBoost1 and XGBoost2.</p>
+<p><strong>Table 7.</strong> Cross-table of <code>W6_S3</code> and <code>W7_S3</code></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th><strong>W1_S4</strong> \ <strong>W2_S4</strong></th>
+<th><strong>W6_S3</strong> \ <strong>W7_S3</strong></th>
 <th><strong>0</strong></th>
 <th><strong>1</strong></th>
 <th><strong>2</strong></th>
