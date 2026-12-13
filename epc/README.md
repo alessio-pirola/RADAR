@@ -384,11 +384,11 @@ This approach is analogous to unsupervised methods such as isolation forests or 
 
 Here, in our hybrid regression-based scheme, the model residuals play the role of a divergence score from the learned norm. Records whose residuals exceed empirical thresholds can therefore be classified as outliers and penalized in the EPC quality scoring. Because our models are estimated within energy-vector subgroups, this method respects heterogeneity in system configurations and avoids forcing one global relationship across incompatible types.
 
-To ensure that regression models are estimated on homogeneous populations, records were partitioned into subgroups defined by the configuration of energy vectors reported in the EPC. Specifically, six categorical variables were used to characterize the vector mix across systems (*ci_vettore_energetico_1*, *ci_vettore_energetico_2*, *ce_vettore_energetico_1*, *pa_vettore_energetico*, *pfr_vettore_energetico_1*, *pfr_vettore_energetico_2*). For each record, these variables were concatenated into a composite label uniquely identifying the energy-vector configuration; records sharing the same configuration were assigned the same subgroup identifier (*group_label*).
+To ensure that regression models are estimated on homogeneous populations, records were partitioned into configurations defined by the combination of energy vectors reported in the EPC. Specifically, six categorical variables were used to characterize the vector mix across systems (*ci_vettore_energetico_1*, *ci_vettore_energetico_2*, *ce_vettore_energetico_1*, *pa_vettore_energetico*, *pfr_vettore_energetico_1*, *pfr_vettore_energetico_2*). For each record, these variables were concatenated into a composite label uniquely identifying the energy-vector configuration; records sharing the same configuration were assigned the same label (*group_label*).
 
-Subgroup sizes were then tabulated, and regression models were fitted only on large subgroups, to guarantee stable parameter estimates and outlier detection thresholds. Table 2 reports the energy-vector composition of the subgroups with more than 7,000 records; all the subgroups used in the regressions described below are among them.
+Configuration sizes were then tabulated. Only configurations with more than 2,500 certificates were considered eligible, to guarantee stable parameter estimates and outlier detection thresholds. The models were estimated on the most homogeneous eligible configurations, each with more than 7,000 certificates and together covering 77% of the archive. Table 2 reports the configurations with more than 7,000 certificates and their energy-vector composition.
 
-**Table 2.** Energy-vector subgroups of Energy Performance Certificates defined by the combination of energy vectors used for space heating (*ci_vettore_energetico_1*, *ci_vettore_energetico_2*), cooling (*ce_vettore_energetico_1*), domestic hot water (*pa_vettore_energetico*), and renewable energy generation (*pfr_vettore_energetico_1*, *pfr_vettore_energetico_2*). The number N of certificates in each subgroup is also reported. Only subgroups with more than 7,000 certificates are shown.
+**Table 2.** Energy-vector configurations of Energy Performance Certificates defined by the combination of energy vectors used for space heating (*ci_vettore_energetico_1*, *ci_vettore_energetico_2*), cooling (*ce_vettore_energetico_1*), domestic hot water (*pa_vettore_energetico*), and renewable energy generation (*pfr_vettore_energetico_1*, *pfr_vettore_energetico_2*). The number N of certificates in each configuration is also reported. Only configurations with more than 7,000 certificates are shown.
 
 | `Group label`             | `N`      | `ci_vettore_energetico_1` | `ci_vettore_energetico_2` | `ce_vettore_energetico_1` | `pa_vettore_energetico` | `pfr_vettore_energetico_1` | `pfr_vettore_energetico_2` |
 |---------------------------|----------|---------------------------|---------------------------|---------------------------|-------------------------|----------------------------|----------------------------|
@@ -411,9 +411,9 @@ Subgroup sizes were then tabulated, and regression models were fitted only on la
 | `TEL_N_ELE_TEL_N_N`       | `7780`   | `District heating`        |                           | `Electricity`             | `District heating`      |                            |                            |
 | `ELE_N_ELE_ELE_ELE_N`     | `7223`   |  `Electricity`            |                           |  `Electricity`            |  `Electricity`          |  `Electricity`             |                            |
 
-### `GAS_N_N_GAS_N_N + GAS_N_N_N_N_N + GAS_GAS_N_GAS_N_N` subgroups (`W1_S3`)
+### `GAS_N_N_GAS_N_N + GAS_N_N_N_N_N + GAS_GAS_N_GAS_N_N` configurations (`W1_S3`)
 
-A regression-based diagnostic was developed to identify records whose reported natural gas consumption deviates from the expected relationship with building characteristics and energy performance. The analysis focused on the union of three subgroups representing buildings whose energy systems rely almost exclusively on natural gas: (1) buildings using gas for both space heating and domestic hot water, with no other energy vector; (2) buildings using gas solely for space heating; and (3) buildings with multiple gas-fueled systems, such as primary and secondary heating circuits and domestic hot water.
+A regression-based diagnostic was developed to identify records whose reported natural gas consumption deviates from the expected relationship with building characteristics and energy performance. The analysis focused on the union of three configurations representing buildings whose energy systems rely almost exclusively on natural gas: (1) buildings using gas for both space heating and domestic hot water, with no other energy vector; (2) buildings using gas solely for space heating; and (3) buildings with multiple gas-fueled systems, such as primary and secondary heating circuits and domestic hot water.
 
 The following linear regression model was fitted:
 
@@ -427,15 +427,15 @@ For each record included in the regression, the residual was computed and expres
 
 The fitted regression model yielded an R² of 0.996, indicating an excellent fit. Overall, 2,147 of 562,380 certificates (0.38%) were assigned a penalty of `W1_S3=1`, and 1,392 certificates (0.25%) a penalty of `W1_S3=2`.
 
-### `ELE_N_ELE_ELE_ELE_ELE, ELE_N_ELE_ELE_ELE_N, ELE_N_N_ELE_ELE_ELE` subgroups (`W2_S3`)
+### `ELE_N_ELE_ELE_ELE_ELE, ELE_N_ELE_ELE_ELE_N, ELE_N_N_ELE_ELE_ELE` configurations (`W2_S3`)
 
-A regression-based diagnostic was developed to identify records whose reported electricity consumption deviates from the expected relationship with building characteristics and energy performance. The analysis focused on the union of three homogeneous subgroups representing all-electric buildings, in which electricity is used as the sole energy vector for space heating, cooling, domestic hot water production, and renewable-based systems. A linear regression model was fitted on the logarithmic scale, with $`\log_{10}\left( \mathrm{cons\_EnergElettr} \right)`$ as the dependent variable and $`\log_{10}\left( 1 + \mathrm{SupUtileRisc} \right)`$ (heated surface area) and $`\log_{10}\left( 1 + \mathrm{ep\_gl\_nren} \right)`$ (non-renewable global performance index) as predictors. Records with zero electricity consumption or missing values were excluded from model fitting. Residuals were expressed as relative percentage errors with respect to the observed values, and penalties were assigned according to two predefined thresholds: a value of 1 for moderate deviations (2.5% \< ∣error∣ \< 5%) and 2 for large deviations (∣error∣ \> 5%).
+A regression-based diagnostic was developed to identify records whose reported electricity consumption deviates from the expected relationship with building characteristics and energy performance. The analysis focused on the union of three homogeneous configurations representing all-electric buildings, in which electricity is used as the sole energy vector for space heating, cooling, domestic hot water production, and renewable-based systems. A linear regression model was fitted on the logarithmic scale, with $`\log_{10}\left( \mathrm{cons\_EnergElettr} \right)`$ as the dependent variable and $`\log_{10}\left( 1 + \mathrm{SupUtileRisc} \right)`$ (heated surface area) and $`\log_{10}\left( 1 + \mathrm{ep\_gl\_nren} \right)`$ (non-renewable global performance index) as predictors. Records with zero electricity consumption or missing values were excluded from model fitting. Residuals were expressed as relative percentage errors with respect to the observed values, and penalties were assigned according to two predefined thresholds: a value of 1 for moderate deviations (2.5% \< ∣error∣ \< 5%) and 2 for large deviations (∣error∣ \> 5%).
 
 The fitted regression model yielded an R² of 0.977, indicating an excellent fit. Overall, 240 of 33,621 certificates (0.71%) were assigned a penalty of `W2_S3=1`, and 531 certificates (1.58%) a penalty of `W2_S3=2`.
 
-### `GAS_N_ELE_GAS_N_N` subgroup (`W3_S3`)
+### `GAS_N_ELE_GAS_N_N` configuration (`W3_S3`)
 
-A regression-based diagnostic was applied to the subgroup characterized by natural gas used for space heating and domestic hot water production, and electricity as the energy vector for cooling. The model was fitted on the log-transformed scale, with natural gas consumption as the dependent variable and the following predictors: heated surface area (`SupUtileRisc`), non-renewable primary energy performance index for space heating (`ci_epnren`), and for domestic hot water production (`pa_epnren`).
+A regression-based diagnostic was applied to the configuration characterized by natural gas used for space heating and domestic hot water production, and electricity as the energy vector for cooling. The model was fitted on the log-transformed scale, with natural gas consumption as the dependent variable and the following predictors: heated surface area (`SupUtileRisc`), non-renewable primary energy performance index for space heating (`ci_epnren`), and for domestic hot water production (`pa_epnren`).
 
 ```math
 \log_{10}\left( \mathrm{cons\_GasNatur} \right) = \beta_{0} + \beta_{1} \cdot \log_{10}\left( 1 + \mathrm{SupUtileRisc} \right) + \beta_{2} \cdot \log_{10}\left( 1 + \mathrm{ci\_epnren} \right)\  + \ \beta_{3} \cdot \log_{10}\left( 1 + \mathrm{pa\_epnren} \right)
@@ -445,9 +445,9 @@ Records showing residual-based deviations exceeding predefined thresholds were p
 
 The fitted regression model yielded an R² of 0.977, indicating an excellent fit. Overall, 2382 of 203,442 certificates (1.17%) were assigned a penalty of `W3_S3=1`, and 1805 certificates (0.89%) a penalty of `W3_S3=2`.
 
-### `GAS_N_N_ELE_N_N` subgroup (`W4_S3`)
+### `GAS_N_N_ELE_N_N` configuration (`W4_S3`)
 
-A regression-based diagnostic was applied to the subgroup characterized by natural gas as the energy vector for space heating and electricity for domestic hot water, with no other vectors present. The model was fitted on the logarithmic scale using a +1 offset to accommodate zeros, with natural gas consumption as the dependent variable and two predictors: heated surface area (`SupUtileRisc`) and the non-renewable primary energy performance index for space heating (`ci_epnren`). Records with zero natural gas consumption or missing values in the modeled variables were excluded prior to fitting.
+A regression-based diagnostic was applied to the configuration characterized by natural gas as the energy vector for space heating and electricity for domestic hot water, with no other vectors present. The model was fitted on the logarithmic scale using a +1 offset to accommodate zeros, with natural gas consumption as the dependent variable and two predictors: heated surface area (`SupUtileRisc`) and the non-renewable primary energy performance index for space heating (`ci_epnren`). Records with zero natural gas consumption or missing values in the modeled variables were excluded prior to fitting.
 
 ```math
 \log_{10}\left( \mathrm{cons\_GasNatur} \right) = \beta_{0} + \beta_{1} \cdot \log_{10}\left( 1 + \mathrm{SupUtileRisc} \right) + \beta_{2} \cdot \log_{10}\left( 1 + \mathrm{ci\_epnren} \right)
@@ -457,9 +457,9 @@ Residuals were converted into relative percentage errors with respect to the log
 
 The fitted regression model yielded an R² of 0.99, indicating an excellent fit. Overall, 250 of 48,849 certificates (0.51%) were assigned a penalty of `W4_S3=1`, and 380 certificates (0.78%) a penalty of `W4_S3=2`.
 
-### `GAS_N_N_GAS_SOL_N` subgroup (`W5_S3`)
+### `GAS_N_N_GAS_SOL_N` configuration (`W5_S3`)
 
-A regression-based diagnostic was applied to the subgroup characterized by natural gas used as the energy vector for space heating and domestic hot water production, and solar energy as the vector associated with renewable production systems, with no other energy sources present.
+A regression-based diagnostic was applied to the configuration characterized by natural gas used as the energy vector for space heating and domestic hot water production, and solar energy as the vector associated with renewable production systems, with no other energy sources present.
 
 The model was fitted on the logarithmic scale using a +1 offset to accommodate possible zero values. The dependent variable was the natural gas consumption (`cons_GasNatur`), while the predictors were the heated surface area (`SupUtileRisc`) and the non-renewable global performance index (`ep_gl_nren`).
 
@@ -471,7 +471,7 @@ Residuals were converted into relative percentage errors with respect to the log
 
 The fitted regression model yielded an R² of 0.982, indicating an excellent fit. Overall, 173 of 9,590 certificates (1.80%) were assigned a penalty of `W5_S3=1`, and 148 certificates (1.54%) a penalty of `W5_S3=2`.
 
-Regression-based diagnostics were applied to the largest and most homogeneous energy-vector subgroups, covering 858,077 certificates (77% of the entire dataset). In total, five regression models were estimated across nine subgroups defined by the combination of energy vectors used for space heating, cooling, domestic hot water production, and renewable systems. This represents a substantial portion of the dataset, ensuring broad applicability of the regression-based consistency checks.
+Regression-based diagnostics were applied to the most homogeneous energy-vector configurations, covering 858,077 certificates (77% of the entire dataset). In total, five regression models were estimated on nine configurations defined by the combination of energy vectors used for space heating, cooling, domestic hot water production, and renewable systems. This represents a substantial portion of the dataset, ensuring broad applicability of the regression-based consistency checks.
 
 Overall, 5,192 certificates (0.6%) were assigned a penalty of 1, indicating moderate deviations from model-predicted values, and 4,256 certificates (0.5%) received a penalty of 2, corresponding to large deviations.
 
@@ -633,6 +633,8 @@ The distribution of the anomaly score produced by the autoencoder is reported in
 The overall data quality score (`Wtot = Wtot_S1 + Wtot_S2 + Wtot_S3 + Wtot_S4`), which summarizes the quality level of the energy performance certificates within the data quality management system, was examined through its frequency distribution (Figure 8). In Figure 9 the y-axis is displayed on a logarithmic scale to enhance the visibility of less frequent values and to illustrate the full range of the distribution.
 
 The stage scores are defined as follows: `Wtot_S1` is the sum of all the checks of the first stage, `W1_S1`–`W10_S1`, including those identified by a letter (`W4a_S1`–`W4l_S1`, `W5a_S1`–`W5c_S1`, `W8a_S1`–`W8g_S1`); `Wtot_S2` is the sum of `W1_S2`–`W12_S2` and, when they are included, of the five checks on software-generated values (`W20_S2`–`W24_S2`), while the recurrences `W30_S2` and `W31_S2` are not included; `Wtot_S3` is the sum of `W1_S3`–`W7_S3`; `Wtot_S4` is the sum of `W1_S4` and `W2_S4`, where a missing value counts as 0. Each check has weight 1, for a total of 52 checks. Figures 8 and 9 include the five checks on software-generated values. With these checks, 49.7% of the certificates have Wtot = 0 and 87.4% have Wtot ≤ 2 (mean 1.00, maximum 31); without them, the shares are 53.3% and 88.4% (mean 0.93, maximum 31).
+
+A second summary is the number of active checks, $`N_{\mathrm{tot}}`$: the number of elementary checks that assign a penalty to the certificate, where an elementary check has one score, one system of thresholds and one penalty scheme. Some indicators combine several elementary checks, and their penalty is the sum of the penalties of these checks: for example, `W1_S1` combines the checks on missing, invalid and outlying values, `W2_S1` applies three similar checks to each consumption item, that is, to each energy carrier, and `W12_S2` assigns one point to each element of the section of recommended interventions that does not conform. In $`N_{\mathrm{tot}}`$, each elementary check with a penalty counts once, whatever the penalty, so that an indicator that combines several checks can count more than once. The count can be computed with the function `n_tests()` in `Additional_Functions.r`.
 
 **Figure 8.** Histogram of the overall score (`Wtot = Wtot_S1 + Wtot_S2 + Wtot_S3 + Wtot_S4`), showing its frequency distribution in the study sample. The score includes the five checks on software-generated values.
 
